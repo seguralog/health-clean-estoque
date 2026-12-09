@@ -1,0 +1,1274 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Health Clean — Gestão de Estoque & Ocupação</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @media print {
+            .no-print { display: none !important; }
+            body { background: white !important; }
+            .print-only { display: block !important; }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen font-sans">
+
+<!-- ==================== TELA DE LOGIN ==================== -->
+<div id="telaLogin" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-slate-900 via-slate-800 to-teal-900">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md p-8 border-t-4 border-teal-600">
+        <div class="text-center mb-6">
+            <div class="w-14 h-14 bg-teal-600 text-white rounded-xl flex items-center justify-center text-2xl font-black mx-auto mb-3 shadow-md">HC</div>
+            <h1 class="text-2xl font-black text-slate-900 tracking-tight">Health Clean</h1>
+            <p class="text-xs text-slate-500 mt-1">Gestão de Estoque & Ocupação — Segura Logística</p>
+        </div>
+
+        <form id="formLogin" onsubmit="fazerLogin(event)" class="space-y-4">
+            <div>
+                <label class="block text-xs font-bold text-slate-600 uppercase mb-1">E-mail</label>
+                <input type="email" id="loginEmail" required placeholder="seu@seguralogistica.com.br"
+                    class="w-full border border-slate-300 rounded-lg px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none">
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Senha</label>
+                <input type="password" id="loginSenha" required placeholder="••••••••"
+                    class="w-full border border-slate-300 rounded-lg px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none">
+            </div>
+            <div id="erroLogin" class="hidden text-xs text-red-600 bg-red-50 border border-red-200 rounded-lg p-2.5"></div>
+            <button type="submit" id="btnEntrar"
+                class="w-full bg-teal-600 hover:bg-teal-700 text-white font-bold py-2.5 rounded-lg shadow transition text-sm">
+                Entrar no Sistema
+            </button>
+        </form>
+    </div>
+</div>
+
+<!-- ==================== APLICAÇÃO PRINCIPAL ==================== -->
+<div id="appContainer" class="hidden min-h-screen flex flex-col">
+
+    <!-- CABEÇALHO -->
+    <header class="bg-slate-900 text-white shadow-md no-print">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 bg-teal-500 text-slate-950 rounded-lg flex items-center justify-center font-black text-sm">HC</div>
+                <div>
+                    <div class="font-black text-base leading-tight tracking-tight">Health Clean <span id="badgePerfil" class="ml-2 text-[10px] uppercase px-2 py-0.5 rounded-full bg-teal-500/20 text-teal-300 border border-teal-500/30"></span></div>
+                    <div id="emailUsuarioHeader" class="text-[11px] text-slate-400"></div>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <button onclick="recarregarTudo()" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-1.5 rounded-lg border border-slate-700 transition">
+                    Atualizar
+                </button>
+                <button onclick="fazerLogout()" class="text-xs bg-red-600/90 hover:bg-red-700 text-white px-3 py-1.5 rounded-lg font-bold transition">
+                    Sair
+                </button>
+            </div>
+        </div>
+
+        <!-- MENU DE NAVEGAÇÃO (APENAS OPERAÇÃO) -->
+        <nav id="navOperacao" class="hidden bg-slate-800 border-t border-slate-700">
+            <div class="max-w-7xl mx-auto px-4 flex overflow-x-auto gap-1 py-1.5 text-xs font-bold">
+                <button onclick="mudarAba('bipagem')" id="tab-bipagem" class="aba-btn px-4 py-2 rounded-lg transition whitespace-nowrap">Bipagem (Entrada / Saída)</button>
+                <button onclick="mudarAba('estoque')" id="tab-estoque" class="aba-btn px-4 py-2 rounded-lg transition whitespace-nowrap">Estoque & Cadastro</button>
+                <button onclick="mudarAba('faturamento')" id="tab-faturamento" class="aba-btn px-4 py-2 rounded-lg transition whitespace-nowrap">Ocupação & Faturamento</button>
+                <button onclick="mudarAba('cliente')" id="tab-cliente" class="aba-btn px-4 py-2 rounded-lg transition whitespace-nowrap">Posição p/ Cliente</button>
+            </div>
+        </nav>
+    </header>
+
+    <!-- CONTEÚDO PRINCIPAL -->
+    <main class="max-w-7xl w-full mx-auto px-4 py-6 flex-1 space-y-6">
+
+        <!-- ==================== ABA 1: POSIÇÃO P/ CLIENTE (LIMPA, SEM VALORES) ==================== -->
+        <section id="sec-cliente" class="hidden space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <h2 class="text-xl font-black text-slate-900">Posição de Estoque (Visão Cliente)</h2>
+                    <p class="text-xs text-slate-500">Consulta limpa sem posições ocupadas nem valores — pronta para envio à Health Clean.</p>
+                </div>
+                <button onclick="exportarEstoqueClienteCsv()" class="no-print bg-teal-600 hover:bg-teal-700 text-white px-4 py-2 rounded-lg text-xs font-bold shadow transition">
+                    Exportar Posição (CSV)
+                </button>
+            </div>
+
+            <!-- KPIs Cliente -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+                    <div class="text-[11px] font-bold text-slate-500 uppercase">Unidades em Estoque</div>
+                    <div id="cliKpiEmEstoque" class="text-2xl font-black text-teal-700 mt-1">0</div>
+                </div>
+                <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+                    <div class="text-[11px] font-bold text-slate-500 uppercase">Com SN (Em Estoque)</div>
+                    <div id="cliKpiSnDisp" class="text-2xl font-black text-slate-800 mt-1">0</div>
+                </div>
+                <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+                    <div class="text-[11px] font-bold text-slate-500 uppercase">Com SN (Em Locação)</div>
+                    <div id="cliKpiSnLocado" class="text-2xl font-black text-amber-600 mt-1">0</div>
+                </div>
+                <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+                    <div class="text-[11px] font-bold text-slate-500 uppercase">Tipos de Produtos</div>
+                    <div id="cliKpiSkus" class="text-2xl font-black text-slate-800 mt-1">0</div>
+                </div>
+            </div>
+
+            <!-- Filtros Cliente -->
+            <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-wrap gap-3 items-center no-print">
+                <input type="text" id="cliBusca" oninput="renderizarTabelaCliente()" placeholder="Buscar por SN (Tombamento), Código, CDB ou Descrição..."
+                    class="flex-1 min-w-[240px] border border-slate-300 rounded-lg px-3.5 py-2 text-sm outline-none focus:border-teal-500">
+                <select id="cliFiltroStatus" onchange="renderizarTabelaCliente()" class="border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white outline-none">
+                    <option value="TODOS">Todos os Status</option>
+                    <option value="EM_ESTOQUE">Apenas Em Estoque</option>
+                    <option value="LOCADO">Apenas Em Locação (Fora)</option>
+                </select>
+                <select id="cliFiltroTipo" onchange="renderizarTabelaCliente()" class="border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white outline-none">
+                    <option value="TODOS">Com SN e Sem SN</option>
+                    <option value="COM_SN">Rastreados por SN</option>
+                    <option value="SEM_SN">Saldo Agrupado (Sem SN)</option>
+                </select>
+            </div>
+
+            <!-- Tabela Cliente -->
+            <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs">
+                        <thead class="bg-slate-100 text-slate-600 uppercase border-b border-slate-200">
+                            <tr>
+                                <th class="px-4 py-3">Código</th>
+                                <th class="px-4 py-3">CDB / EAN</th>
+                                <th class="px-4 py-3">Descrição</th>
+                                <th class="px-4 py-3">SN (Tombamento)</th>
+                                <th class="px-4 py-3 text-center">Qtd</th>
+                                <th class="px-4 py-3 text-center">Status</th>
+                                <th class="px-4 py-3">Atualizado em</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbodyCliente" class="divide-y divide-slate-100"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== ABA 2: BIPAGEM (ENTRADA / SAÍDA) ==================== -->
+        <section id="sec-bipagem" class="hidden space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Painel do Leitor -->
+                <div class="lg:col-span-2 bg-white p-6 rounded-xl border border-slate-200 shadow-sm space-y-5">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h2 class="text-lg font-black text-slate-900">Bipagem Rápida de Estoque</h2>
+                            <p class="text-xs text-slate-500">Bipe o <strong>SN (Tombamento)</strong> para itens unitários ou o <strong>CDB / Código</strong> para itens sem SN.</p>
+                        </div>
+                    </div>
+
+                    <!-- Seletor SAÍDA / ENTRADA -->
+                    <div class="grid grid-cols-2 gap-3">
+                        <button type="button" id="btnModoSaida" onclick="selecionarModoBipagem('SAIDA')"
+                            class="py-3.5 rounded-xl font-black text-sm border-2 transition flex items-center justify-center gap-2">
+                            SAÍDA (Locação / Debitar)
+                        </button>
+                        <button type="button" id="btnModoEntrada" onclick="selecionarModoBipagem('ENTRADA')"
+                            class="py-3.5 rounded-xl font-black text-sm border-2 transition flex items-center justify-center gap-2">
+                            ENTRADA (Retorno / Creditar)
+                        </button>
+                    </div>
+
+                    <form id="formBipagem" onsubmit="processarBipagem(event)" class="space-y-4">
+                        <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
+                            <div class="md:col-span-3">
+                                <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Código Bipado (SN, CDB ou Código) *</label>
+                                <input type="text" id="inputBipagem" required autocomplete="off"
+                                    placeholder="Aguardando leitura do código de barras..."
+                                    class="w-full border-2 border-slate-300 rounded-xl px-4 py-3 text-base font-mono font-bold focus:border-teal-600 outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Qtd (Sem SN)</label>
+                                <input type="number" id="inputQtdBipagem" value="1" min="1"
+                                    class="w-full border-2 border-slate-300 rounded-xl px-3 py-3 text-base font-bold text-center focus:border-teal-600 outline-none">
+                            </div>
+                        </div>
+
+                        <div class="flex flex-wrap gap-3 items-end">
+                            <div class="flex-1 min-w-[200px]">
+                                <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Observação / Paciente / OS (Opcional)</label>
+                                <input type="text" id="inputObsBipagem" placeholder="Ex: Pedido #1042 - Retirada motorista João"
+                                    class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs outline-none focus:border-teal-500">
+                            </div>
+                            <button type="submit" id="btnConfirmarBipagem"
+                                class="px-6 py-2.5 rounded-lg font-bold text-sm text-white shadow transition">
+                                Registrar Movimento
+                            </button>
+                        </div>
+                    </form>
+
+                    <!-- Feedback da Última Bipagem -->
+                    <div id="feedbackBipagem" class="hidden p-4 rounded-xl text-sm font-medium border"></div>
+                </div>
+
+                <!-- Resumo Instantâneo de Ocupação -->
+                <div class="bg-slate-900 text-white p-6 rounded-xl shadow-sm flex flex-col justify-between space-y-4">
+                    <div>
+                        <div class="text-xs font-bold uppercase text-teal-400">Ocupação em Tempo Real</div>
+                        <div class="mt-3">
+                            <div class="text-xs text-slate-400">Posições Ocupadas Agora</div>
+                            <div id="opPosicoesAgora" class="text-4xl font-black text-white mt-0.5">0,00</div>
+                        </div>
+                        <div class="mt-4 pt-4 border-t border-slate-800">
+                            <div class="text-xs text-slate-400">Valor em Estoque Agora</div>
+                            <div id="opValorAgora" class="text-xl font-bold text-teal-300 mt-0.5">R$ 0,00</div>
+                        </div>
+                        <div class="mt-4 pt-4 border-t border-slate-800">
+                            <div class="text-xs text-slate-400">Pico Registrado Hoje</div>
+                            <div id="opPicoHoje" class="text-lg font-bold text-amber-400 mt-0.5">0,00 pos.</div>
+                        </div>
+                    </div>
+                    <div class="text-[11px] text-slate-400 bg-slate-800/80 p-3 rounded-lg">
+                        Cada saída debita as posições imediatamente. O pico diário preserva o maior volume atingido no dia para fins de faturamento.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Histórico de Movimentações -->
+            <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 flex justify-between items-center">
+                    <h3 class="font-bold text-sm text-slate-800">Últimas Movimentações (Bipagens)</h3>
+                    <span class="text-[11px] text-slate-500">Últimos 40 registros</span>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs">
+                        <thead class="bg-slate-100 text-slate-600 uppercase">
+                            <tr>
+                                <th class="px-4 py-2.5">Data / Hora</th>
+                                <th class="px-4 py-2.5">Tipo</th>
+                                <th class="px-4 py-2.5">Produto</th>
+                                <th class="px-4 py-2.5">SN</th>
+                                <th class="px-4 py-2.5 text-center">Qtd</th>
+                                <th class="px-4 py-2.5 text-right">Posições</th>
+                                <th class="px-4 py-2.5">Obs. / Operador</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbodyMovimentacoes" class="divide-y divide-slate-100"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== ABA 3: ESTOQUE & CADASTRO ==================== -->
+        <section id="sec-estoque" class="hidden space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <h2 class="text-xl font-black text-slate-900">Estoque Interno & Cadastros</h2>
+                    <p class="text-xs text-slate-500">Gerencie produtos, tombamentos (SN), valores de seguro e posições ocupadas.</p>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="abrirModalCsv()" class="bg-slate-800 hover:bg-slate-900 text-white px-4 py-2 rounded-lg text-xs font-bold shadow transition">
+                        Importar CSV
+                    </button>
+                    <button onclick="abrirModalProduto()" class="bg-teal-600 hover:bg-teal-700 text-white px-4 py-2 rounded-lg text-xs font-bold shadow transition">
+                        + Novo Produto / Entrada
+                    </button>
+                </div>
+            </div>
+
+            <!-- Filtros Operação -->
+            <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-wrap gap-3">
+                <input type="text" id="opBuscaEstoque" oninput="renderizarTabelaOperacao()" placeholder="Pesquisar por Código, CDB, Descrição ou SN..."
+                    class="flex-1 min-w-[240px] border border-slate-300 rounded-lg px-3.5 py-2 text-sm outline-none focus:border-teal-500">
+                <select id="opFiltroStatus" onchange="renderizarTabelaOperacao()" class="border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white outline-none">
+                    <option value="TODOS">Todos os Status</option>
+                    <option value="EM_ESTOQUE">Em Estoque</option>
+                    <option value="LOCADO">Em Locação (Fora)</option>
+                </select>
+            </div>
+
+            <!-- Tabela Estoque Interno -->
+            <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs">
+                        <thead class="bg-slate-900 text-white uppercase">
+                            <tr>
+                                <th class="px-4 py-3">Código / CDB</th>
+                                <th class="px-4 py-3">Descrição</th>
+                                <th class="px-4 py-3">SN (Tombamento)</th>
+                                <th class="px-4 py-3 text-center">Qtd</th>
+                                <th class="px-4 py-3 text-right">Valor Unit.</th>
+                                <th class="px-4 py-3 text-right">Posições (Ativas)</th>
+                                <th class="px-4 py-3 text-center">Status</th>
+                                <th class="px-4 py-3 text-center">Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbodyEstoqueOp" class="divide-y divide-slate-100"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== ABA 4: OCUPAÇÃO & FATURAMENTO ==================== -->
+        <section id="sec-faturamento" class="hidden space-y-6">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <h2 class="text-xl font-black text-slate-900">Ocupação Diária & Fechamento Mensal</h2>
+                    <p class="text-xs text-slate-500">Cobrança pelo Pico Máximo do mês + Seguro (%) + ISS cobrado por dentro.</p>
+                </div>
+                <div class="flex items-center gap-2 no-print">
+                    <input type="month" id="filtroMesFat" onchange="carregarFaturamento()"
+                        class="border border-slate-300 rounded-lg px-3 py-2 text-xs font-bold bg-white outline-none">
+                    <button onclick="window.print()" class="bg-slate-800 hover:bg-slate-900 text-white px-4 py-2 rounded-lg text-xs font-bold shadow transition">
+                        Imprimir / PDF
+                    </button>
+                </div>
+            </div>
+
+            <!-- KPIs Pico do Mês -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                    <div class="text-xs font-bold text-slate-500 uppercase">Pico de Posições no Mês</div>
+                    <div id="fatPicoPos" class="text-3xl font-black text-slate-900 mt-1">0,00</div>
+                    <div id="fatPicoPosData" class="text-[11px] text-slate-500 mt-1">—</div>
+                </div>
+                <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                    <div class="text-xs font-bold text-slate-500 uppercase">Pico de Valor em Estoque</div>
+                    <div id="fatPicoValor" class="text-3xl font-black text-teal-700 mt-1">R$ 0,00</div>
+                    <div id="fatPicoValorData" class="text-[11px] text-slate-500 mt-1">—</div>
+                </div>
+                <div class="bg-teal-700 text-white p-5 rounded-xl shadow-sm">
+                    <div class="text-xs font-bold text-teal-200 uppercase">Total a Faturar (c/ ISS por Dentro)</div>
+                    <div id="fatTotalGeral" class="text-3xl font-black mt-1">R$ 0,00</div>
+                    <div id="fatResumoIss" class="text-[11px] text-teal-100 mt-1">Inclui R$ 0,00 de ISS</div>
+                </div>
+            </div>
+
+            <!-- Gráfico + Parâmetros de Faturamento -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div class="lg:col-span-2 bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                    <h3 class="font-bold text-sm text-slate-800 mb-3">Evolução Diária de Posições Ocupadas</h3>
+                    <div class="h-64">
+                        <canvas id="graficoOcupacao"></canvas>
+                    </div>
+                </div>
+
+                <!-- Calculadora de Fechamento -->
+                <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm space-y-4">
+                    <h3 class="font-bold text-sm text-slate-800 border-b pb-2">Parâmetros de Cobrança</h3>
+
+                    <div class="space-y-3 text-xs">
+                        <div>
+                            <label class="font-bold text-slate-600 block mb-1">Tarifa por Posição (R$)</label>
+                            <input type="number" step="0.01" id="paramTarifa" value="50.00" oninput="recalcularFaturamento()"
+                                class="w-full border border-slate-300 rounded-lg px-3 py-2 font-bold">
+                        </div>
+                        <div>
+                            <label class="font-bold text-slate-600 block mb-1">Taxa de Seguro (% sobre Valor)</label>
+                            <input type="number" step="0.01" id="paramSeguro" value="0.30" oninput="recalcularFaturamento()"
+                                class="w-full border border-slate-300 rounded-lg px-3 py-2 font-bold">
+                        </div>
+                        <div>
+                            <label class="font-bold text-slate-600 block mb-1">Alíquota ISS por Dentro (%)</label>
+                            <input type="number" step="0.01" id="paramIss" value="5.00" oninput="recalcularFaturamento()"
+                                class="w-full border border-slate-300 rounded-lg px-3 py-2 font-bold">
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-50 rounded-xl p-4 border border-slate-200 space-y-2 text-xs">
+                        <div class="flex justify-between">
+                            <span class="text-slate-600">Armazenagem (Pico):</span>
+                            <strong id="calcArmazenagem">R$ 0,00</strong>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-slate-600">Seguro:</span>
+                            <strong id="calcSeguro">R$ 0,00</strong>
+                        </div>
+                        <div class="flex justify-between border-t pt-2">
+                            <span class="text-slate-700 font-bold">Subtotal Líquido:</span>
+                            <strong id="calcSubtotal">R$ 0,00</strong>
+                        </div>
+                        <div class="flex justify-between text-amber-700">
+                            <span>ISS por Dentro (Gross-up):</span>
+                            <strong id="calcIss">R$ 0,00</strong>
+                        </div>
+                        <div class="flex justify-between border-t border-slate-300 pt-2 text-sm font-black text-teal-800">
+                            <span>TOTAL NF:</span>
+                            <span id="calcTotal">R$ 0,00</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+</div>
+
+<!-- ==================== MODAL: NOVO / EDITAR PRODUTO ==================== -->
+<div id="modalProduto" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden border-t-4 border-teal-600">
+        <div class="px-5 py-4 bg-slate-50 border-b flex justify-between items-center">
+            <h3 id="tituloModalProduto" class="font-black text-sm text-slate-900 uppercase">Cadastrar Produto / Entrada</h3>
+            <button onclick="fecharModal('modalProduto')" class="text-slate-400 hover:text-slate-700 font-bold">✕</button>
+        </div>
+        <form id="formProduto" onsubmit="salvarProduto(event)" class="p-5 space-y-4 text-xs">
+            <input type="hidden" id="prodIdEdit">
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="font-bold text-slate-600">Código Interno *</label>
+                    <input type="text" id="prodCodigo" required placeholder="Ex: HC-001"
+                        class="w-full border rounded-lg px-3 py-2 mt-1 outline-none focus:border-teal-500">
+                </div>
+                <div>
+                    <label class="font-bold text-slate-600">CDB / EAN (vazio = igual Código)</label>
+                    <input type="text" id="prodCdb" placeholder="Ex: 7890001112223"
+                        class="w-full border rounded-lg px-3 py-2 mt-1 outline-none focus:border-teal-500">
+                </div>
+            </div>
+            <div>
+                <label class="font-bold text-slate-600">Descrição do Equipamento / Produto *</label>
+                <input type="text" id="prodDescricao" required placeholder="Ex: Cama Hospitalar Elétrica 3 Movimentos"
+                    class="w-full border rounded-lg px-3 py-2 mt-1 outline-none focus:border-teal-500">
+            </div>
+            <div class="grid grid-cols-3 gap-3">
+                <div>
+                    <label class="font-bold text-slate-600">Valor Unit. (R$)</label>
+                    <input type="number" step="0.01" id="prodValor" value="0.00" required
+                        class="w-full border rounded-lg px-3 py-2 mt-1 outline-none focus:border-teal-500">
+                </div>
+                <div>
+                    <label class="font-bold text-slate-600">Posições / Unid.</label>
+                    <input type="number" step="0.01" id="prodPosicoes" value="1.00" required
+                        class="w-full border rounded-lg px-3 py-2 mt-1 outline-none focus:border-teal-500">
+                </div>
+                <div>
+                    <label class="font-bold text-slate-600">Controla SN?</label>
+                    <select id="prodControlaSn" onchange="alternarCampoEntradaInicial()"
+                        class="w-full border rounded-lg px-3 py-2 mt-1 bg-white font-bold">
+                        <option value="true">SIM (1 a 1)</option>
+                        <option value="false">NÃO (Somado)</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Entrada Inicial (somente ao criar) -->
+            <div id="blocoEntradaInicial" class="p-3.5 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
+                <div id="campoSnsIniciais">
+                    <label class="font-bold text-slate-700 block">SNs / Tombamentos Iniciais (um por linha ou separados por vírgula)</label>
+                    <textarea id="prodSnsLista" rows="3" placeholder="HC-CAMA-001&#10;HC-CAMA-002&#10;HC-CAMA-003"
+                        class="w-full border rounded-lg px-3 py-2 mt-1 font-mono text-xs outline-none focus:border-teal-500"></textarea>
+                </div>
+                <div id="campoQtdInicial" class="hidden">
+                    <label class="font-bold text-slate-700 block">Quantidade Inicial em Estoque</label>
+                    <input type="number" id="prodQtdInicial" value="0" min="0"
+                        class="w-full border rounded-lg px-3 py-2 mt-1 outline-none focus:border-teal-500">
+                </div>
+            </div>
+
+            <div class="flex justify-end gap-2 pt-2">
+                <button type="button" onclick="fecharModal('modalProduto')" class="px-4 py-2 rounded-lg border text-slate-600 font-bold">Cancelar</button>
+                <button type="submit" class="px-5 py-2 rounded-lg bg-teal-600 hover:bg-teal-700 text-white font-bold shadow">Salvar</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- ==================== MODAL: IMPORTAR CSV ==================== -->
+<div id="modalCsv" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden border-t-4 border-slate-900">
+        <div class="px-5 py-4 bg-slate-50 border-b flex justify-between items-center">
+            <h3 class="font-black text-sm text-slate-900 uppercase">Importar Cadastro e Estoque via CSV</h3>
+            <button onclick="fecharModal('modalCsv')" class="text-slate-400 hover:text-slate-700 font-bold">✕</button>
+        </div>
+        <div class="p-5 space-y-4 text-xs">
+            <p class="text-slate-600">
+                Envie um arquivo <strong>.csv</strong> (separado por <code>;</code> ou <code>,</code>) com as colunas:
+                <code class="block bg-slate-100 p-2 rounded mt-1 text-[11px]">codigo;cdb;descricao;controla_sn;sn;quantidade;valor_unitario;posicoes_ocupadas</code>
+            </p>
+            <div class="flex items-center justify-between bg-teal-50 border border-teal-200 p-3 rounded-lg">
+                <span class="text-teal-900 font-medium">Precisa da planilha padrão?</span>
+                <button type="button" onclick="baixarModeloCsv()" class="bg-teal-600 hover:bg-teal-700 text-white px-3 py-1.5 rounded-lg font-bold">
+                    Baixar Modelo CSV
+                </button>
+            </div>
+            <div>
+                <label class="font-bold text-slate-700 block mb-1">Selecione o arquivo CSV:</label>
+                <input type="file" id="arquivoCsv" accept=".csv,text/csv"
+                    class="w-full border border-slate-300 rounded-lg p-2 bg-white">
+            </div>
+            <div id="logImportCsv" class="hidden max-h-40 overflow-y-auto bg-slate-900 text-slate-100 p-3 rounded-lg font-mono text-[11px] space-y-1"></div>
+            <div class="flex justify-end gap-2 pt-2">
+                <button type="button" onclick="fecharModal('modalCsv')" class="px-4 py-2 rounded-lg border text-slate-600 font-bold">Fechar</button>
+                <button type="button" id="btnProcessarCsv" onclick="processarCsv()" class="px-5 py-2 rounded-lg bg-slate-900 hover:bg-black text-white font-bold shadow">
+                    Importar Agora
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ==================== LÓGICA DO SISTEMA ==================== -->
+<script>
+    // =========================================================================
+    // CONFIGURAÇÃO DO SUPABASE (PROJETO HEALTH CLEAN)
+    // =========================================================================
+    const SUPABASE_URL = 'https://mihmbaoppajmfjijylzp.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_P36i3ifn1DHvUnlaQUnrUA_M_L1crW8';
+
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    // Estado global
+    let usuarioAtual = null;
+    let perfilAtual = 'CLIENTE';
+    let modoBipagem = 'SAIDA';
+    let cacheCliente = [];
+    let cacheProdutos = [];
+    let cacheEstoqueOp = [];
+    let cacheMovs = [];
+    let cacheOcupacaoMes = [];
+    let chartOcupacao = null;
+
+    // Utilitários de formatação
+    const fmtBRL = (v) => Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    const fmtNum = (v) => Number(v || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const hojeISO = () => {
+        const d = new Date();
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    };
+
+    // Inicialização
+    document.addEventListener('DOMContentLoaded', async () => {
+        const pTarifa = localStorage.getItem('hc_tarifa');
+        const pSeguro = localStorage.getItem('hc_seguro');
+        const pIss = localStorage.getItem('hc_iss');
+        if (pTarifa) document.getElementById('paramTarifa').value = pTarifa;
+        if (pSeguro) document.getElementById('paramSeguro').value = pSeguro;
+        if (pIss) document.getElementById('paramIss').value = pIss;
+
+        const now = new Date();
+        document.getElementById('filtroMesFat').value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+
+        const { data: { session } } = await sb.auth.getSession();
+        if (session) {
+            await inicializarSessao(session.user);
+        }
+    });
+
+    // ==================== AUTENTICAÇÃO ====================
+    async function fazerLogin(e) {
+        e.preventDefault();
+        const email = document.getElementById('loginEmail').value.trim();
+        const password = document.getElementById('loginSenha').value;
+        const erroBox = document.getElementById('erroLogin');
+        const btn = document.getElementById('btnEntrar');
+
+        erroBox.classList.add('hidden');
+        btn.disabled = true;
+        btn.textContent = 'Entrando...';
+
+        const { data, error } = await sb.auth.signInWithPassword({ email, password });
+        btn.disabled = false;
+        btn.textContent = 'Entrar no Sistema';
+
+        if (error) {
+            erroBox.textContent = 'E-mail ou senha inválidos.';
+            erroBox.classList.remove('hidden');
+            return;
+        }
+        await inicializarSessao(data.user);
+    }
+
+    async function fazerLogout() {
+        await sb.auth.signOut();
+        location.reload();
+    }
+
+    async function inicializarSessao(user) {
+        usuarioAtual = user;
+        const { data: perfilData } = await sb.from('hc_perfis').select('perfil, nome').eq('id', user.id).single();
+        perfilAtual = perfilData?.perfil || 'CLIENTE';
+
+        document.getElementById('telaLogin').classList.add('hidden');
+        document.getElementById('appContainer').classList.remove('hidden');
+        document.getElementById('emailUsuarioHeader').textContent = user.email;
+        document.getElementById('badgePerfil').textContent = perfilAtual === 'OPERACAO' ? 'Operação Interna' : 'Portal do Cliente';
+
+        if (perfilAtual === 'OPERACAO') {
+            document.getElementById('navOperacao').classList.remove('hidden');
+            selecionarModoBipagem('SAIDA');
+            mudarAba('bipagem');
+        } else {
+            document.getElementById('navOperacao').classList.add('hidden');
+            mudarAba('cliente');
+        }
+        await recarregarTudo();
+    }
+
+    function mudarAba(aba) {
+        if (perfilAtual !== 'OPERACAO' && aba !== 'cliente') return;
+        ['cliente', 'bipagem', 'estoque', 'faturamento'].forEach(id => {
+            document.getElementById(`sec-${id}`).classList.add('hidden');
+            const btn = document.getElementById(`tab-${id}`);
+            if (btn) {
+                btn.classList.remove('bg-teal-600', 'text-white');
+                btn.classList.add('text-slate-300', 'hover:bg-slate-700');
+            }
+        });
+        document.getElementById(`sec-${aba}`).classList.remove('hidden');
+        const activeBtn = document.getElementById(`tab-${aba}`);
+        if (activeBtn) {
+            activeBtn.classList.add('bg-teal-600', 'text-white');
+            activeBtn.classList.remove('text-slate-300', 'hover:bg-slate-700');
+        }
+        if (aba === 'bipagem') setTimeout(() => document.getElementById('inputBipagem').focus(), 100);
+        if (aba === 'faturamento') carregarFaturamento();
+    }
+
+    async function recarregarTudo() {
+        await carregarVisaoCliente();
+        if (perfilAtual === 'OPERACAO') {
+            await carregarDadosOperacao();
+            await carregarFaturamento();
+        }
+    }
+
+    // ==================== VISÃO CLIENTE (VIEW BLINDADA) ====================
+    async function carregarVisaoCliente() {
+        const { data, error } = await sb.from('vw_estoque_cliente').select('*').order('descricao', { ascending: true });
+        if (error) {
+            console.error('Erro ao carregar visão cliente:', error);
+            return;
+        }
+        cacheCliente = data || [];
+        renderizarTabelaCliente();
+    }
+
+    function filtrarListaCliente() {
+        const termo = (document.getElementById('cliBusca').value || '').toLowerCase().trim();
+        const st = document.getElementById('cliFiltroStatus').value;
+        const tp = document.getElementById('cliFiltroTipo').value;
+
+        return cacheCliente.filter(i => {
+            if (st !== 'TODOS' && i.status !== st) return false;
+            if (tp === 'COM_SN' && !i.controla_sn) return false;
+            if (tp === 'SEM_SN' && i.controla_sn) return false;
+            if (termo) {
+                const alvo = `${i.codigo} ${i.cdb} ${i.descricao} ${i.sn || ''}`.toLowerCase();
+                if (!alvo.includes(termo)) return false;
+            }
+            return true;
+        });
+    }
+
+    function renderizarTabelaCliente() {
+        let totalUnidEstoque = 0, snDisp = 0, snLoc = 0;
+        const skus = new Set();
+
+        cacheCliente.forEach(item => {
+            skus.add(item.codigo);
+            if (item.controla_sn) {
+                if (item.status === 'EM_ESTOQUE') { snDisp++; totalUnidEstoque += item.quantidade; }
+                else snLoc++;
+            } else {
+                totalUnidEstoque += item.quantidade;
+            }
+        });
+
+        document.getElementById('cliKpiEmEstoque').textContent = totalUnidEstoque;
+        document.getElementById('cliKpiSnDisp').textContent = snDisp;
+        document.getElementById('cliKpiSnLocado').textContent = snLoc;
+        document.getElementById('cliKpiSkus').textContent = skus.size;
+
+        const filtrados = filtrarListaCliente();
+        const tbody = document.getElementById('tbodyCliente');
+        if (!filtrados.length) {
+            tbody.innerHTML = `<tr><td colspan="7" class="px-4 py-8 text-center text-slate-400">Nenhum item encontrado.</td></tr>`;
+            return;
+        }
+
+        tbody.innerHTML = filtrados.map(i => {
+            const badge = i.status === 'EM_ESTOQUE'
+                ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">Em Estoque</span>`
+                : `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">Em Locação</span>`;
+            const dt = i.updated_at ? new Date(i.updated_at).toLocaleString('pt-BR') : '—';
+            return `
+                <tr class="hover:bg-slate-50">
+                    <td class="px-4 py-3 font-mono font-bold text-slate-800">${i.codigo}</td>
+                    <td class="px-4 py-3 font-mono text-slate-500">${i.cdb}</td>
+                    <td class="px-4 py-3 font-medium text-slate-900">${i.descricao}</td>
+                    <td class="px-4 py-3 font-mono ${i.sn ? 'font-bold text-teal-700' : 'text-slate-400'}">${i.sn || 'Sem SN (Agrupado)'}</td>
+                    <td class="px-4 py-3 text-center font-bold">${i.quantidade}</td>
+                    <td class="px-4 py-3 text-center">${badge}</td>
+                    <td class="px-4 py-3 text-slate-500">${dt}</td>
+                </tr>
+            `;
+        }).join('');
+    }
+
+    function exportarEstoqueClienteCsv() {
+        const lista = filtrarListaCliente();
+        if (!lista.length) return alert('Não há itens na lista para exportar.');
+        const linhas = ['codigo;cdb;descricao;sn;quantidade;status;atualizado_em'];
+        lista.forEach(i => {
+            const statusTxt = i.status === 'EM_ESTOQUE' ? 'Em Estoque' : 'Em Locacao';
+            const dt = i.updated_at ? new Date(i.updated_at).toLocaleString('pt-BR') : '';
+            linhas.push(`${i.codigo};${i.cdb};"${String(i.descricao).replace(/"/g, '""')}";${i.sn || ''};${i.quantidade};${statusTxt};${dt}`);
+        });
+        const blob = new Blob(["\uFEFF" + linhas.join('\n')], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `posicao_estoque_health_clean_${hojeISO()}.csv`;
+        a.click();
+        URL.revokeObjectURL(url);
+    }
+
+    // ==================== OPERAÇÃO INTERNA ====================
+    async function carregarDadosOperacao() {
+        const [resProd, resEst, resMov, resHoje] = await Promise.all([
+            sb.from('hc_produtos').select('*').order('codigo'),
+            sb.from('hc_estoque').select('*, hc_produtos(*)').order('updated_at', { ascending: false }),
+            sb.from('hc_movimentacoes').select('*, hc_produtos(codigo, descricao)').order('data_movimento', { ascending: false }).limit(40),
+            sb.from('hc_ocupacao_diaria').select('*').eq('data_ref', hojeISO()).maybeSingle()
+        ]);
+
+        cacheProdutos = resProd.data || [];
+        cacheEstoqueOp = resEst.data || [];
+        cacheMovs = resMov.data || [];
+
+        const { posicoesAgora, valorAgora } = calcularTotaisAtuais(cacheEstoqueOp);
+        document.getElementById('opPosicoesAgora').textContent = fmtNum(posicoesAgora);
+        document.getElementById('opValorAgora').textContent = fmtBRL(valorAgora);
+
+        const picoHoje = resHoje.data ? Math.max(Number(resHoje.data.total_posicoes), posicoesAgora) : posicoesAgora;
+        document.getElementById('opPicoHoje').textContent = `${fmtNum(picoHoje)} pos.`;
+
+        renderizarTabelaOperacao();
+        renderizarMovimentacoes();
+    }
+
+    function calcularTotaisAtuais(listaEstoque) {
+        let posicoesAgora = 0;
+        let valorAgora = 0;
+        listaEstoque.forEach(e => {
+            if (e.status === 'EM_ESTOQUE' && e.quantidade > 0 && e.hc_produtos) {
+                posicoesAgora += Number(e.quantidade) * Number(e.hc_produtos.posicoes_ocupadas || 0);
+                valorAgora += Number(e.quantidade) * Number(e.hc_produtos.valor_unitario || 0);
+            }
+        });
+        return { posicoesAgora, valorAgora };
+    }
+
+    async function atualizarPicoDiario() {
+        const { data: est } = await sb.from('hc_estoque').select('quantidade, status, hc_produtos(posicoes_ocupadas, valor_unitario)');
+        const { posicoesAgora, valorAgora } = calcularTotaisAtuais(est || []);
+        const hoje = hojeISO();
+
+        const { data: existente } = await sb.from('hc_ocupacao_diaria').select('*').eq('data_ref', hoje).maybeSingle();
+        const novoPicoPos = existente ? Math.max(Number(existente.total_posicoes), posicoesAgora) : posicoesAgora;
+        const novoPicoVal = existente ? Math.max(Number(existente.total_valor_estoque), valorAgora) : valorAgora;
+
+        await sb.from('hc_ocupacao_diaria').upsert({
+            data_ref: hoje,
+            total_posicoes: novoPicoPos,
+            total_valor_estoque: novoPicoVal,
+            updated_at: new Date().toISOString()
+        }, { onConflict: 'data_ref' });
+    }
+
+    // ==================== BIPAGEM ====================
+    function selecionarModoBipagem(modo) {
+        modoBipagem = modo;
+        const btnS = document.getElementById('btnModoSaida');
+        const btnE = document.getElementById('btnModoEntrada');
+        const btnC = document.getElementById('btnConfirmarBipagem');
+
+        if (modo === 'SAIDA') {
+            btnS.className = 'py-3.5 rounded-xl font-black text-sm border-2 border-amber-600 bg-amber-50 text-amber-800 shadow-sm transition';
+            btnE.className = 'py-3.5 rounded-xl font-bold text-sm border-2 border-slate-200 bg-white text-slate-500 hover:bg-slate-50 transition';
+            btnC.className = 'px-6 py-2.5 rounded-lg font-bold text-sm text-white bg-amber-600 hover:bg-amber-700 shadow transition';
+            btnC.textContent = 'Confirmar SAÍDA';
+        } else {
+            btnE.className = 'py-3.5 rounded-xl font-black text-sm border-2 border-emerald-600 bg-emerald-50 text-emerald-800 shadow-sm transition';
+            btnS.className = 'py-3.5 rounded-xl font-bold text-sm border-2 border-slate-200 bg-white text-slate-500 hover:bg-slate-50 transition';
+            btnC.className = 'px-6 py-2.5 rounded-lg font-bold text-sm text-white bg-emerald-600 hover:bg-emerald-700 shadow transition';
+            btnC.textContent = 'Confirmar ENTRADA';
+        }
+        document.getElementById('inputBipagem').focus();
+    }
+
+    function mostrarFeedback(ok, msg) {
+        const box = document.getElementById('feedbackBipagem');
+        box.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-300', 'text-emerald-800', 'bg-red-50', 'border-red-300', 'text-red-800');
+        if (ok) box.classList.add('bg-emerald-50', 'border-emerald-300', 'text-emerald-800');
+        else box.classList.add('bg-red-50', 'border-red-300', 'text-red-800');
+        box.innerHTML = msg;
+    }
+
+    async function processarBipagem(e) {
+        e.preventDefault();
+        const codigo = document.getElementById('inputBipagem').value.trim();
+        const qtdInformada = Math.max(1, parseInt(document.getElementById('inputQtdBipagem').value) || 1);
+        const obs = document.getElementById('inputObsBipagem').value.trim();
+        if (!codigo) return;
+
+        // 1. Tenta localizar como SN exato
+        const { data: itemSn } = await sb.from('hc_estoque').select('*, hc_produtos(*)').ilike('sn', codigo).maybeSingle();
+
+        if (itemSn) {
+            const prod = itemSn.hc_produtos;
+            const pos = Number(prod.posicoes_ocupadas || 0);
+
+            if (modoBipagem === 'SAIDA') {
+                if (itemSn.status === 'LOCADO') {
+                    mostrarFeedback(false, `⚠️ O SN <strong>${itemSn.sn}</strong> (${prod.descricao}) já está marcado como <strong>EM LOCAÇÃO</strong>.`);
+                    limparCampoBip(); return;
+                }
+                await sb.from('hc_estoque').update({ status: 'LOCADO', updated_at: new Date().toISOString() }).eq('id', itemSn.id);
+                await sb.from('hc_movimentacoes').insert({
+                    produto_id: prod.id, sn: itemSn.sn, tipo: 'SAIDA', quantidade: 1,
+                    posicoes_movimentadas: -pos, observacao: obs, usuario_email: usuarioAtual.email
+                });
+                await atualizarPicoDiario();
+                mostrarFeedback(true, `✅ <strong>SAÍDA registrada:</strong> ${prod.descricao} — SN <strong>${itemSn.sn}</strong> (-${fmtNum(pos)} pos.)`);
+            } else {
+                if (itemSn.status === 'EM_ESTOQUE') {
+                    mostrarFeedback(false, `⚠️ O SN <strong>${itemSn.sn}</strong> (${prod.descricao}) já consta <strong>EM ESTOQUE</strong>.`);
+                    limparCampoBip(); return;
+                }
+                await sb.from('hc_estoque').update({ status: 'EM_ESTOQUE', updated_at: new Date().toISOString() }).eq('id', itemSn.id);
+                await sb.from('hc_movimentacoes').insert({
+                    produto_id: prod.id, sn: itemSn.sn, tipo: 'ENTRADA', quantidade: 1,
+                    posicoes_movimentadas: pos, observacao: obs, usuario_email: usuarioAtual.email
+                });
+                await atualizarPicoDiario();
+                mostrarFeedback(true, `✅ <strong>ENTRADA registrada:</strong> ${prod.descricao} — SN <strong>${itemSn.sn}</strong> (+${fmtNum(pos)} pos.)`);
+            }
+            limparCampoBip();
+            await recarregarTudo();
+            return;
+        }
+
+        // 2. Se não é SN, tenta localizar produto SEM SN por CDB ou Código
+        const { data: prodSemSn } = await sb.from('hc_produtos')
+            .select('*')
+            .or(`cdb.ilike.${codigo},codigo.ilike.${codigo}`)
+            .maybeSingle();
+
+        if (!prodSemSn) {
+            mostrarFeedback(false, `❌ Código ou SN <strong>"${codigo}"</strong> não encontrado no cadastro.`);
+            limparCampoBip(); return;
+        }
+
+        if (prodSemSn.controla_sn) {
+            mostrarFeedback(false, `⚠️ O produto <strong>${prodSemSn.descricao}</strong> exige rastreio individual. Bipe o número de <strong>SN (Tombamento)</strong>.`);
+            limparCampoBip(); return;
+        }
+
+        let { data: estLinha } = await sb.from('hc_estoque').select('*').eq('produto_id', prodSemSn.id).is('sn', null).maybeSingle();
+        const saldoAtual = estLinha ? Number(estLinha.quantidade) : 0;
+        const posMov = qtdInformada * Number(prodSemSn.posicoes_ocupadas || 0);
+
+        if (modoBipagem === 'SAIDA') {
+            if (saldoAtual < qtdInformada) {
+                mostrarFeedback(false, `⚠️ Saldo insuficiente para <strong>${prodSemSn.descricao}</strong>. Em estoque: <strong>${saldoAtual}</strong>.`);
+                limparCampoBip(); return;
+            }
+            const novoSaldo = saldoAtual - qtdInformada;
+            await sb.from('hc_estoque').update({ quantidade: novoSaldo, updated_at: new Date().toISOString() }).eq('id', estLinha.id);
+            await sb.from('hc_movimentacoes').insert({
+                produto_id: prodSemSn.id, sn: null, tipo: 'SAIDA', quantidade: qtdInformada,
+                posicoes_movimentadas: -posMov, observacao: obs, usuario_email: usuarioAtual.email
+            });
+            await atualizarPicoDiario();
+            mostrarFeedback(true, `✅ <strong>SAÍDA:</strong> ${qtdInformada}x ${prodSemSn.descricao} (Saldo: ${novoSaldo} | -${fmtNum(posMov)} pos.)`);
+        } else {
+            const novoSaldo = saldoAtual + qtdInformada;
+            if (estLinha) {
+                await sb.from('hc_estoque').update({ quantidade: novoSaldo, status: 'EM_ESTOQUE', updated_at: new Date().toISOString() }).eq('id', estLinha.id);
+            } else {
+                await sb.from('hc_estoque').insert({ produto_id: prodSemSn.id, sn: null, quantidade: novoSaldo, status: 'EM_ESTOQUE' });
+            }
+            await sb.from('hc_movimentacoes').insert({
+                produto_id: prodSemSn.id, sn: null, tipo: 'ENTRADA', quantidade: qtdInformada,
+                posicoes_movimentadas: posMov, observacao: obs, usuario_email: usuarioAtual.email
+            });
+            await atualizarPicoDiario();
+            mostrarFeedback(true, `✅ <strong>ENTRADA:</strong> ${qtdInformada}x ${prodSemSn.descricao} (Saldo: ${novoSaldo} | +${fmtNum(posMov)} pos.)`);
+        }
+
+        limparCampoBip();
+        await recarregarTudo();
+    }
+
+    function limparCampoBip() {
+        const inp = document.getElementById('inputBipagem');
+        inp.value = '';
+        document.getElementById('inputQtdBipagem').value = 1;
+        inp.focus();
+    }
+
+    function renderizarMovimentacoes() {
+        const tbody = document.getElementById('tbodyMovimentacoes');
+        if (!cacheMovs.length) {
+            tbody.innerHTML = `<tr><td colspan="7" class="px-4 py-6 text-center text-slate-400">Nenhuma movimentação registrada.</td></tr>`;
+            return;
+        }
+        tbody.innerHTML = cacheMovs.map(m => {
+            const isEntrada = m.tipo === 'ENTRADA';
+            const badge = isEntrada
+                ? `<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold">ENTRADA</span>`
+                : `<span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-bold">SAÍDA</span>`;
+            const posColor = Number(m.posicoes_movimentadas) >= 0 ? 'text-emerald-700' : 'text-amber-700';
+            const sinal = Number(m.posicoes_movimentadas) > 0 ? '+' : '';
+            return `
+                <tr class="hover:bg-slate-50">
+                    <td class="px-4 py-2.5 text-slate-500">${new Date(m.data_movimento).toLocaleString('pt-BR')}</td>
+                    <td class="px-4 py-2.5">${badge}</td>
+                    <td class="px-4 py-2.5 font-medium">${m.hc_produtos ? `${m.hc_produtos.codigo} — ${m.hc_produtos.descricao}` : '—'}</td>
+                    <td class="px-4 py-2.5 font-mono text-slate-700">${m.sn || 'Sem SN'}</td>
+                    <td class="px-4 py-2.5 text-center font-bold">${m.quantidade}</td>
+                    <td class="px-4 py-2.5 text-right font-mono font-bold ${posColor}">${sinal}${fmtNum(m.posicoes_movimentadas)}</td>
+                    <td class="px-4 py-2.5 text-slate-500">${m.observacao || m.usuario_email || '—'}</td>
+                </tr>
+            `;
+        }).join('');
+    }
+
+    // ==================== TABELA ESTOQUE INTERNO & CRUD ====================
+    function renderizarTabelaOperacao() {
+        const termo = (document.getElementById('opBuscaEstoque').value || '').toLowerCase().trim();
+        const st = document.getElementById('opFiltroStatus').value;
+
+        const filtrados = cacheEstoqueOp.filter(e => {
+            if (!e.hc_produtos) return false;
+            if (st !== 'TODOS' && e.status !== st) return false;
+            if (termo) {
+                const alvo = `${e.hc_produtos.codigo} ${e.hc_produtos.cdb} ${e.hc_produtos.descricao} ${e.sn || ''}`.toLowerCase();
+                if (!alvo.includes(termo)) return false;
+            }
+            return true;
+        });
+
+        const tbody = document.getElementById('tbodyEstoqueOp');
+        if (!filtrados.length) {
+            tbody.innerHTML = `<tr><td colspan="8" class="px-4 py-8 text-center text-slate-400">Nenhum item em estoque.</td></tr>`;
+            return;
+        }
+
+        tbody.innerHTML = filtrados.map(e => {
+            const p = e.hc_produtos;
+            const posAtiva = e.status === 'EM_ESTOQUE' ? Number(e.quantidade) * Number(p.posicoes_ocupadas || 0) : 0;
+            const badge = e.status === 'EM_ESTOQUE'
+                ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">Em Estoque</span>`
+                : `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">Locado</span>`;
+            return `
+                <tr class="hover:bg-slate-50">
+                    <td class="px-4 py-3">
+                        <div class="font-mono font-bold text-slate-900">${p.codigo}</div>
+                        <div class="font-mono text-[10px] text-slate-400">CDB: ${p.cdb}</div>
+                    </td>
+                    <td class="px-4 py-3 font-medium text-slate-800">${p.descricao}</td>
+                    <td class="px-4 py-3 font-mono ${e.sn ? 'font-bold text-teal-700' : 'text-slate-400'}">${e.sn || 'Sem SN (Agrupado)'}</td>
+                    <td class="px-4 py-3 text-center font-bold">${e.quantidade}</td>
+                    <td class="px-4 py-3 text-right font-mono">${fmtBRL(p.valor_unitario)}</td>
+                    <td class="px-4 py-3 text-right font-mono font-bold text-slate-800">${fmtNum(posAtiva)}</td>
+                    <td class="px-4 py-3 text-center">${badge}</td>
+                    <td class="px-4 py-3 text-center space-x-2">
+                        <button onclick="editarProduto(${p.id})" class="text-teal-700 hover:underline font-bold">Editar</button>
+                        <button onclick="excluirEstoque(${e.id}, '${e.sn || p.codigo}')" class="text-red-600 hover:underline font-bold">Excluir</button>
+                    </td>
+                </tr>
+            `;
+        }).join('');
+    }
+
+    function abrirModalProduto() {
+        document.getElementById('formProduto').reset();
+        document.getElementById('prodIdEdit').value = '';
+        document.getElementById('tituloModalProduto').textContent = 'Cadastrar Produto / Entrada';
+        document.getElementById('blocoEntradaInicial').classList.remove('hidden');
+        document.getElementById('prodControlaSn').disabled = false;
+        alternarCampoEntradaInicial();
+        document.getElementById('modalProduto').classList.remove('hidden');
+    }
+
+    function editarProduto(produtoId) {
+        const p = cacheProdutos.find(x => x.id === produtoId);
+        if (!p) return;
+        document.getElementById('prodIdEdit').value = p.id;
+        document.getElementById('prodCodigo').value = p.codigo;
+        document.getElementById('prodCdb').value = p.cdb;
+        document.getElementById('prodDescricao').value = p.descricao;
+        document.getElementById('prodValor').value = p.valor_unitario;
+        document.getElementById('prodPosicoes').value = p.posicoes_ocupadas;
+        document.getElementById('prodControlaSn').value = String(p.controla_sn);
+        document.getElementById('prodControlaSn').disabled = true;
+        document.getElementById('tituloModalProduto').textContent = `Editar Produto (${p.codigo})`;
+        document.getElementById('blocoEntradaInicial').classList.add('hidden');
+        document.getElementById('modalProduto').classList.remove('hidden');
+    }
+
+    function alternarCampoEntradaInicial() {
+        const usaSn = document.getElementById('prodControlaSn').value === 'true';
+        document.getElementById('campoSnsIniciais').classList.toggle('hidden', !usaSn);
+        document.getElementById('campoQtdInicial').classList.toggle('hidden', usaSn);
+    }
+
+    async function salvarProduto(e) {
+        e.preventDefault();
+        const idEdit = document.getElementById('prodIdEdit').value;
+        const codigo = document.getElementById('prodCodigo').value.trim();
+        const cdb = document.getElementById('prodCdb').value.trim() || codigo;
+        const descricao = document.getElementById('prodDescricao').value.trim();
+        const valor_unitario = parseFloat(document.getElementById('prodValor').value) || 0;
+        const posicoes_ocupadas = parseFloat(document.getElementById('prodPosicoes').value) || 0;
+        const controla_sn = document.getElementById('prodControlaSn').value === 'true';
+
+        if (idEdit) {
+            const { error } = await sb.from('hc_produtos')
+                .update({ codigo, cdb, descricao, valor_unitario, posicoes_ocupadas })
+                .eq('id', idEdit);
+            if (error) return alert('Erro ao atualizar: ' + error.message);
+        } else {
+            const { data: prod, error } = await sb.from('hc_produtos')
+                .upsert({ codigo, cdb, descricao, controla_sn, valor_unitario, posicoes_ocupadas }, { onConflict: 'codigo' })
+                .select()
+                .single();
+            if (error) return alert('Erro ao salvar produto: ' + error.message);
+
+            if (controla_sn) {
+                const rawSns = document.getElementById('prodSnsLista').value;
+                const sns = rawSns.split(/[\n,;]+/).map(s => s.trim()).filter(Boolean);
+                if (sns.length) {
+                    const linhas = sns.map(sn => ({ produto_id: prod.id, sn, quantidade: 1, status: 'EM_ESTOQUE' }));
+                    const { error: errSn } = await sb.from('hc_estoque').upsert(linhas, { onConflict: 'sn', ignoreDuplicates: true });
+                    if (errSn) alert('Aviso ao inserir SNs: ' + errSn.message);
+                }
+            } else {
+                const qtd = parseInt(document.getElementById('prodQtdInicial').value) || 0;
+                const { data: estExist } = await sb.from('hc_estoque').select('*').eq('produto_id', prod.id).is('sn', null).maybeSingle();
+                if (estExist) {
+                    await sb.from('hc_estoque').update({ quantidade: estExist.quantidade + qtd, updated_at: new Date().toISOString() }).eq('id', estExist.id);
+                } else {
+                    await sb.from('hc_estoque').insert({ produto_id: prod.id, sn: null, quantidade: qtd, status: 'EM_ESTOQUE' });
+                }
+            }
+        }
+
+        await atualizarPicoDiario();
+        fecharModal('modalProduto');
+        await recarregarTudo();
+    }
+
+    async function excluirEstoque(estoqueId, label) {
+        if (!confirm(`Deseja realmente excluir o registro "${label}" do estoque?`)) return;
+        const { error } = await sb.from('hc_estoque').delete().eq('id', estoqueId);
+        if (error) return alert('Erro ao excluir: ' + error.message);
+        await atualizarPicoDiario();
+        await recarregarTudo();
+    }
+
+    // ==================== IMPORTADOR CSV ====================
+    function abrirModalCsv() {
+        document.getElementById('arquivoCsv').value = '';
+        const log = document.getElementById('logImportCsv');
+        log.innerHTML = '';
+        log.classList.add('hidden');
+        document.getElementById('modalCsv').classList.remove('hidden');
+    }
+
+    function baixarModeloCsv() {
+        const csv = [
+            'codigo;cdb;descricao;controla_sn;sn;quantidade;valor_unitario;posicoes_ocupadas',
+            'HC-001;7890001112223;Cama Hospitalar Eletrica;SIM;HC-CAMA-001;1;8500.00;2.0',
+            'HC-001;7890001112223;Cama Hospitalar Eletrica;SIM;HC-CAMA-002;1;8500.00;2.0',
+            'HC-002;HC-002;Maca Hidraulica de Transporte;SIM;HC-MACA-001;1;4200.00;1.5',
+            'HC-005;HC-005;Travesseiro Impermeavel Hospitalar;NAO;;40;95.00;0.1'
+        ].join('\n');
+        const blob = new Blob(["\uFEFF" + csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'modelo_importacao_health_clean.csv';
+        a.click();
+        URL.revokeObjectURL(url);
+    }
+
+    function parseNumeroBR(val) {
+        if (!val) return 0;
+        let s = String(val).trim().replace(/[R$\s]/g, '');
+        if (s.includes(',') && s.includes('.')) s = s.replace(/\./g, '').replace(',', '.');
+        else if (s.includes(',')) s = s.replace(',', '.');
+        return parseFloat(s) || 0;
+    }
+
+    async function processarCsv() {
+        const fileInput = document.getElementById('arquivoCsv');
+        if (!fileInput.files.length) return alert('Selecione um arquivo CSV primeiro.');
+
+        const log = document.getElementById('logImportCsv');
+        const btn = document.getElementById('btnProcessarCsv');
+        log.classList.remove('hidden');
+        log.innerHTML = '<div>Lendo arquivo...</div>';
+        btn.disabled = true;
+
+        try {
+            const texto = await fileInput.files[0].text();
+            const linhas = texto.replace(/\r/g, '').split('\n').filter(l => l.trim().length > 0);
+            if (linhas.length < 2) throw new Error('Arquivo sem dados.');
+
+            const sep = linhas[0].includes(';') ? ';' : ',';
+            const headers = linhas[0].replace(/^\uFEFF/, '').split(sep).map(h => h.trim().toLowerCase());
+
+            const idx = (nome) => headers.indexOf(nome);
+            if (idx('codigo') === -1 || idx('descricao') === -1) {
+                throw new Error('Cabeçalho inválido. O arquivo precisa ter pelo menos as colunas "codigo" e "descricao".');
+            }
+
+            let okProd = 0, okSn = 0, okSaldo = 0, erros = 0;
+
+            for (let i = 1; i < linhas.length; i++) {
+                const cols = linhas[i].split(sep).map(c => c.trim().replace(/^"|"$/g, ''));
+                const codigo = cols[idx('codigo')];
+                if (!codigo) continue;
+
+                const cdb = (idx('cdb') >= 0 && cols[idx('cdb')]) ? cols[idx('cdb')] : codigo;
+                const descricao = cols[idx('descricao')] || codigo;
+                const ctrlRaw = idx('controla_sn') >= 0 ? (cols[idx('controla_sn')] || '').toUpperCase() : 'SIM';
+                const controla_sn = ['SIM', 'TRUE', 'S', '1', 'YES'].includes(ctrlRaw);
+                const sn = idx('sn') >= 0 ? cols[idx('sn')] : '';
+                const quantidade = idx('quantidade') >= 0 ? (parseInt(cols[idx('quantidade')]) || 1) : 1;
+                const valor_unitario = idx('valor_unitario') >= 0 ? parseNumeroBR(cols[idx('valor_unitario')]) : 0;
+                const posicoes_ocupadas = idx('posicoes_ocupadas') >= 0 ? parseNumeroBR(cols[idx('posicoes_ocupadas')]) : 1;
+
+                const { data: prod, error: errP } = await sb.from('hc_produtos')
+                    .upsert({ codigo, cdb, descricao, controla_sn, valor_unitario, posicoes_ocupadas }, { onConflict: 'codigo' })
+                    .select().single();
+
+                if (errP) {
+                    erros++;
+                    log.innerHTML += `<div class="text-red-400">Linha ${i + 1}: erro produto (${errP.message})</div>`;
+                    continue;
+                }
+                okProd++;
+
+                if (controla_sn && sn) {
+                    const { error: errE } = await sb.from('hc_estoque')
+                        .upsert({ produto_id: prod.id, sn, quantidade: 1, status: 'EM_ESTOQUE' }, { onConflict: 'sn', ignoreDuplicates: true });
+                    if (!errE) okSn++;
+                } else if (!controla_sn) {
+                    const { data: estExist } = await sb.from('hc_estoque').select('*').eq('produto_id', prod.id).is('sn', null).maybeSingle();
+                    if (estExist) {
+                        await sb.from('hc_estoque').update({ quantidade: estExist.quantidade + quantidade, updated_at: new Date().toISOString() }).eq('id', estExist.id);
+                    } else {
+                        await sb.from('hc_estoque').insert({ produto_id: prod.id, sn: null, quantidade, status: 'EM_ESTOQUE' });
+                    }
+                    okSaldo++;
+                }
+            }
+
+            await atualizarPicoDiario();
+            log.innerHTML += `<div class="text-emerald-400 font-bold mt-2">✅ Concluído! Linhas processadas: ${okProd} | SNs inseridos: ${okSn} | Saldos sem SN: ${okSaldo} | Erros: ${erros}</div>`;
+            await recarregarTudo();
+        } catch (err) {
+            log.innerHTML += `<div class="text-red-400">❌ ${err.message}</div>`;
+        } finally {
+            btn.disabled = false;
+        }
+    }
+
+    // ==================== OCUPAÇÃO & FATURAMENTO ====================
+    async function carregarFaturamento() {
+        const mesAno = document.getElementById('filtroMesFat').value;
+        if (!mesAno) return;
+        const [ano, mes] = mesAno.split('-').map(Number);
+        const inicio = `${ano}-${String(mes).padStart(2, '0')}-01`;
+        const ultimoDia = new Date(ano, mes, 0).getDate();
+        const fim = `${ano}-${String(mes).padStart(2, '0')}-${String(ultimoDia).padStart(2, '0')}`;
+
+        const { data } = await sb.from('hc_ocupacao_diaria')
+            .select('*')
+            .gte('data_ref', inicio)
+            .lte('data_ref', fim)
+            .order('data_ref', { ascending: true });
+
+        cacheOcupacaoMes = data || [];
+        recalcularFaturamento();
+        renderizarGraficoOcupacao();
+    }
+
+    function recalcularFaturamento() {
+        const tarifa = parseFloat(document.getElementById('paramTarifa').value) || 0;
+        const seguroPct = parseFloat(document.getElementById('paramSeguro').value) || 0;
+        const issPct = parseFloat(document.getElementById('paramIss').value) || 0;
+
+        localStorage.setItem('hc_tarifa', tarifa);
+        localStorage.setItem('hc_seguro', seguroPct);
+        localStorage.setItem('hc_iss', issPct);
+
+        let picoPos = 0, dataPicoPos = '—';
+        let picoVal = 0, dataPicoVal = '—';
+
+        cacheOcupacaoMes.forEach(d => {
+            if (Number(d.total_posicoes) >= picoPos) {
+                picoPos = Number(d.total_posicoes);
+                dataPicoPos = d.data_ref.split('-').reverse().join('/');
+            }
+            if (Number(d.total_valor_estoque) >= picoVal) {
+                picoVal = Number(d.total_valor_estoque);
+                dataPicoVal = d.data_ref.split('-').reverse().join('/');
+            }
+        });
+
+        const vArmazenagem = picoPos * tarifa;
+        const vSeguro = picoVal * (seguroPct / 100);
+        const subtotal = vArmazenagem + vSeguro;
+        const divisorIss = 1 - (issPct / 100);
+        const totalComIss = divisorIss > 0 ? (subtotal / divisorIss) : subtotal;
+        const vIss = totalComIss - subtotal;
+
+        document.getElementById('fatPicoPos').textContent = `${fmtNum(picoPos)} pos.`;
+        document.getElementById('fatPicoPosData').textContent = `Atingido em: ${dataPicoPos}`;
+        document.getElementById('fatPicoValor').textContent = fmtBRL(picoVal);
+        document.getElementById('fatPicoValorData').textContent = `Atingido em: ${dataPicoVal}`;
+        document.getElementById('fatTotalGeral').textContent = fmtBRL(totalComIss);
+        document.getElementById('fatResumoIss').textContent = `Inclui ${fmtBRL(vIss)} de ISS (${issPct}% por dentro)`;
+
+        document.getElementById('calcArmazenagem').textContent = fmtBRL(vArmazenagem);
+        document.getElementById('calcSeguro').textContent = fmtBRL(vSeguro);
+        document.getElementById('calcSubtotal').textContent = fmtBRL(subtotal);
+        document.getElementById('calcIss').textContent = fmtBRL(vIss);
+        document.getElementById('calcTotal').textContent = fmtBRL(totalComIss);
+    }
+
+    function renderizarGraficoOcupacao() {
+        const ctx = document.getElementById('graficoOcupacao');
+        if (chartOcupacao) chartOcupacao.destroy();
+
+        const labels = cacheOcupacaoMes.map(d => d.data_ref.slice(8, 10) + '/' + d.data_ref.slice(5, 7));
+        const valores = cacheOcupacaoMes.map(d => Number(d.total_posicoes));
+
+        chartOcupacao = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: labels.length ? labels : ['Sem registros no mês'],
+                datasets: [{
+                    label: 'Posições Ocupadas (Pico Diário)',
+                    data: valores.length ? valores : [0],
+                    backgroundColor: '#0d9488',
+                    borderRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: { y: { beginAtZero: true } }
+            }
+        });
+    }
+
+    function fecharModal(id) {
+        document.getElementById(id).classList.add('hidden');
+    }
+</script>
+</body>
+</html>
