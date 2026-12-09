@@ -20,7 +20,6 @@
 </head>
 <body class="bg-neutral-950 text-neutral-100 min-h-screen font-sans antialiased">
 
-<!-- ==================== TELA DE LOGIN ==================== -->
 <div id="telaLogin" class="min-h-screen flex items-center justify-center p-4 bg-black">
     <div class="bg-white rounded-xl shadow-2xl w-full max-w-sm overflow-hidden text-center p-8 space-y-6 border-t-4 border-orange-600 text-neutral-800">
         <div class="mx-auto h-20 mb-2 flex items-center justify-center">
@@ -53,10 +52,8 @@
     </div>
 </div>
 
-<!-- ==================== APLICAÇÃO PRINCIPAL ==================== -->
 <div id="appContainer" class="hidden min-h-screen flex flex-col">
 
-    <!-- CABEÇALHO PRETO & LARANJA -->
     <header class="bg-black border-b border-neutral-800 sticky top-0 z-20 shadow-lg no-print">
         <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
             <div class="flex items-center gap-3">
@@ -80,21 +77,19 @@
             </div>
         </div>
 
-        <!-- NAVEGAÇÃO -->
         <nav id="navOperacao" class="bg-neutral-900 border-t border-neutral-800">
             <div class="max-w-7xl mx-auto px-4 flex overflow-x-auto gap-1.5 py-2 text-xs font-bold">
                 <button onclick="mudarAba('bipagem')" id="tab-bipagem" class="px-4 py-2 rounded-lg transition whitespace-nowrap">Bipagem (Entrada / Saída)</button>
                 <button onclick="mudarAba('estoque')" id="tab-estoque" class="px-4 py-2 rounded-lg transition whitespace-nowrap">Estoque & Cadastro</button>
                 <button onclick="mudarAba('faturamento')" id="tab-faturamento" class="px-4 py-2 rounded-lg transition whitespace-nowrap">Ocupação & Faturamento</button>
                 <button onclick="mudarAba('cliente')" id="tab-cliente" class="px-4 py-2 rounded-lg transition whitespace-nowrap">Posição p/ Cliente</button>
+                <button onclick="mudarAba('log')" id="tab-log" class="px-4 py-2 rounded-lg transition whitespace-nowrap">Log Movimentações</button>
             </div>
         </nav>
     </header>
 
-    <!-- CONTEÚDO PRINCIPAL -->
     <main class="max-w-7xl w-full mx-auto px-4 py-6 flex-1 space-y-6">
 
-        <!-- ==================== ABA 1: POSIÇÃO P/ CLIENTE ==================== -->
         <section id="sec-cliente" class="hidden space-y-5">
             <div class="flex flex-wrap items-center justify-between gap-3 bg-neutral-900 p-5 rounded-xl border border-neutral-800">
                 <div>
@@ -106,7 +101,6 @@
                 </button>
             </div>
 
-            <!-- KPIs -->
             <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
                 <div class="bg-neutral-900 p-4 rounded-xl border border-neutral-800 border-b-4 border-b-orange-600">
                     <div class="text-[11px] font-bold text-neutral-400 uppercase">Unidades em Estoque</div>
@@ -126,7 +120,6 @@
                 </div>
             </div>
 
-            <!-- Filtros -->
             <div class="bg-neutral-900 p-4 rounded-xl border border-neutral-800 flex flex-wrap gap-3 items-center no-print">
                 <input type="text" id="cliBusca" oninput="renderizarTabelaCliente()" placeholder="Buscar por SN (Tombamento), Código, CDB ou Descrição..."
                     class="flex-1 min-w-[240px] bg-neutral-950 border border-neutral-700 text-white rounded-lg px-3.5 py-2 text-sm outline-none focus:border-orange-500">
@@ -142,7 +135,6 @@
                 </select>
             </div>
 
-            <!-- Tabela -->
             <div class="bg-neutral-900 rounded-xl border border-neutral-800 overflow-hidden">
                 <div class="overflow-x-auto">
                     <table class="w-full text-left text-xs">
@@ -163,17 +155,14 @@
             </div>
         </section>
 
-        <!-- ==================== ABA 2: BIPAGEM (ENTRADA / SAÍDA) ==================== -->
         <section id="sec-bipagem" class="hidden space-y-6">
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                <!-- Painel do Leitor -->
                 <div class="lg:col-span-2 bg-neutral-900 p-6 rounded-xl border border-neutral-800 space-y-5">
                     <div>
                         <h2 class="text-lg font-black text-white uppercase tracking-wide">Bipagem Rápida de Estoque</h2>
                         <p class="text-xs text-neutral-400">Bipe o <strong class="text-orange-400">SN (Tombamento)</strong> para itens unitários ou o <strong class="text-orange-400">CDB / Código</strong> para itens sem SN.</p>
                     </div>
 
-                    <!-- Seletor SAÍDA / ENTRADA -->
                     <div class="grid grid-cols-2 gap-3">
                         <button type="button" id="btnModoSaida" onclick="selecionarModoBipagem('SAIDA')"
                             class="py-3.5 rounded-xl font-black text-sm border-2 transition">
@@ -200,11 +189,9 @@
                             </div>
                         </div>
 
-                        <div class="flex flex-wrap gap-3 items-end">
-                            <div class="flex-1 min-w-[200px]">
-                                <label class="block text-xs font-bold text-neutral-300 uppercase mb-1">Observação / Paciente / OS (Opcional)</label>
-                                <input type="text" id="inputObsBipagem" placeholder="Ex: Pedido #1042 - Retirada motorista João"
-                                    class="w-full bg-neutral-950 border border-neutral-700 text-white rounded-lg px-3 py-2.5 text-xs outline-none focus:border-orange-500">
+                        <div class="flex flex-wrap gap-3 items-center justify-between">
+                            <div class="text-[11px] text-neutral-400">
+                                Registro automático de data/hora, e-mail do usuário e dados do produto bipado.
                             </div>
                             <button type="submit" id="btnConfirmarBipagem"
                                 class="px-6 py-2.5 rounded-lg font-bold text-sm text-white shadow transition">
@@ -213,11 +200,9 @@
                         </div>
                     </form>
 
-                    <!-- Feedback -->
                     <div id="feedbackBipagem" class="hidden p-4 rounded-xl text-sm font-medium border"></div>
                 </div>
 
-                <!-- Resumo Ocupação -->
                 <div class="bg-black border border-neutral-800 border-t-4 border-t-orange-600 text-white p-6 rounded-xl flex flex-col justify-between space-y-4">
                     <div>
                         <div class="text-xs font-black uppercase text-orange-500 tracking-wider">Ocupação em Tempo Real</div>
@@ -240,7 +225,6 @@
                 </div>
             </div>
 
-            <!-- Histórico -->
             <div class="bg-neutral-900 rounded-xl border border-neutral-800 overflow-hidden">
                 <div class="px-4 py-3 bg-black border-b border-neutral-800 flex justify-between items-center">
                     <h3 class="font-bold text-sm text-white uppercase tracking-wide">Últimas Movimentações (Bipagens)</h3>
@@ -256,7 +240,7 @@
                                 <th class="px-4 py-2.5">SN</th>
                                 <th class="px-4 py-2.5 text-center">Qtd</th>
                                 <th class="px-4 py-2.5 text-right">Posições</th>
-                                <th class="px-4 py-2.5">Obs. / Operador</th>
+                                <th class="px-4 py-2.5">Usuário</th>
                             </tr>
                         </thead>
                         <tbody id="tbodyMovimentacoes" class="divide-y divide-neutral-800"></tbody>
@@ -265,7 +249,6 @@
             </div>
         </section>
 
-        <!-- ==================== ABA 3: ESTOQUE & CADASTRO ==================== -->
         <section id="sec-estoque" class="hidden space-y-5">
             <div class="flex flex-wrap items-center justify-between gap-3 bg-neutral-900 p-5 rounded-xl border border-neutral-800">
                 <div>
@@ -282,7 +265,6 @@
                 </div>
             </div>
 
-            <!-- Filtros -->
             <div class="bg-neutral-900 p-4 rounded-xl border border-neutral-800 flex flex-wrap gap-3">
                 <input type="text" id="opBuscaEstoque" oninput="renderizarTabelaOperacao()" placeholder="Pesquisar por Código, CDB, Descrição ou SN..."
                     class="flex-1 min-w-[240px] bg-neutral-950 border border-neutral-700 text-white rounded-lg px-3.5 py-2 text-sm outline-none focus:border-orange-500">
@@ -293,7 +275,6 @@
                 </select>
             </div>
 
-            <!-- Tabela -->
             <div class="bg-neutral-900 rounded-xl border border-neutral-800 overflow-hidden">
                 <div class="overflow-x-auto">
                     <table class="w-full text-left text-xs">
@@ -315,7 +296,6 @@
             </div>
         </section>
 
-        <!-- ==================== ABA 4: OCUPAÇÃO & FATURAMENTO ==================== -->
         <section id="sec-faturamento" class="hidden space-y-6">
             <div class="flex flex-wrap items-center justify-between gap-3 bg-neutral-900 p-5 rounded-xl border border-neutral-800">
                 <div>
@@ -331,7 +311,6 @@
                 </div>
             </div>
 
-            <!-- KPIs Pico -->
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div class="bg-neutral-900 p-5 rounded-xl border border-neutral-800 border-b-4 border-b-neutral-500">
                     <div class="text-xs font-bold text-neutral-400 uppercase">Pico de Posições no Mês</div>
@@ -350,7 +329,6 @@
                 </div>
             </div>
 
-            <!-- Gráfico + Calculadora -->
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 <div class="lg:col-span-2 bg-neutral-900 p-5 rounded-xl border border-neutral-800">
                     <h3 class="font-bold text-sm text-white uppercase tracking-wide mb-3">Evolução Diária de Posições Ocupadas</h3>
@@ -405,10 +383,61 @@
                 </div>
             </div>
         </section>
+
+        <section id="sec-log" class="hidden space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-3 bg-neutral-900 p-5 rounded-xl border border-neutral-800">
+                <div>
+                    <h2 class="text-xl font-black text-white uppercase tracking-wide">Log de Entradas e Saídas</h2>
+                    <p class="text-xs text-neutral-400 mt-0.5">Registro automático de bipagens com data/hora, e-mail do usuário, código, CDB, descrição e SN.</p>
+                </div>
+                <div class="flex flex-wrap gap-2 no-print">
+                    <button onclick="carregarLogMovimentacoes()" class="bg-neutral-800 hover:bg-neutral-700 text-white border border-neutral-600 px-4 py-2 rounded-lg text-xs font-bold transition">
+                        Atualizar Log
+                    </button>
+                    <button onclick="exportarLogCsv()" class="bg-orange-600 hover:bg-orange-700 text-white px-4 py-2 rounded-lg text-xs font-bold shadow transition">
+                        Exportar Log (CSV)
+                    </button>
+                </div>
+            </div>
+
+            <div class="bg-neutral-900 p-4 rounded-xl border border-neutral-800 grid grid-cols-1 md:grid-cols-5 gap-3 no-print">
+                <input type="text" id="logBusca" oninput="renderizarTabelaLog()" placeholder="Buscar Código, CDB, SN, Produto ou E-mail..."
+                    class="md:col-span-2 bg-neutral-950 border border-neutral-700 text-white rounded-lg px-3.5 py-2 text-xs outline-none focus:border-orange-500">
+                <select id="logFiltroTipo" onchange="renderizarTabelaLog()" class="bg-neutral-950 border border-neutral-700 text-white rounded-lg px-3 py-2 text-xs outline-none focus:border-orange-500">
+                    <option value="TODOS">Todos (Entrada / Saída)</option>
+                    <option value="ENTRADA">Apenas ENTRADA</option>
+                    <option value="SAIDA">Apenas SAÍDA</option>
+                </select>
+                <input type="date" id="logDataIni" onchange="renderizarTabelaLog()" title="Data Inicial"
+                    class="bg-neutral-950 border border-neutral-700 text-white rounded-lg px-3 py-2 text-xs outline-none focus:border-orange-500">
+                <input type="date" id="logDataFim" onchange="renderizarTabelaLog()" title="Data Final"
+                    class="bg-neutral-950 border border-neutral-700 text-white rounded-lg px-3 py-2 text-xs outline-none focus:border-orange-500">
+            </div>
+
+            <div class="bg-neutral-900 rounded-xl border border-neutral-800 overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs">
+                        <thead class="bg-black text-neutral-300 uppercase border-b border-neutral-800">
+                            <tr>
+                                <th class="px-4 py-3">Data / Hora</th>
+                                <th class="px-4 py-3">Tipo</th>
+                                <th class="px-4 py-3">Usuário (E-mail)</th>
+                                <th class="px-4 py-3">Código</th>
+                                <th class="px-4 py-3">CDB</th>
+                                <th class="px-4 py-3">Descrição</th>
+                                <th class="px-4 py-3">SN</th>
+                                <th class="px-4 py-3 text-center">Qtd</th>
+                                <th class="px-4 py-3 text-right">Posições</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbodyLogCompleto" class="divide-y divide-neutral-800"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
     </main>
 </div>
 
-<!-- ==================== MODAL: NOVO / EDITAR PRODUTO ==================== -->
 <div id="modalProduto" class="hidden fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4">
     <div class="bg-neutral-900 text-neutral-100 rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden border border-neutral-800 border-t-4 border-t-orange-600">
         <div class="px-5 py-4 bg-black border-b border-neutral-800 flex justify-between items-center">
@@ -476,7 +505,6 @@
     </div>
 </div>
 
-<!-- ==================== MODAL: IMPORTAR CSV ==================== -->
 <div id="modalCsv" class="hidden fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4">
     <div class="bg-neutral-900 text-neutral-100 rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden border border-neutral-800 border-t-4 border-t-orange-600">
         <div class="px-5 py-4 bg-black border-b border-neutral-800 flex justify-between items-center">
@@ -510,7 +538,6 @@
     </div>
 </div>
 
-<!-- ==================== LÓGICA DO SISTEMA ==================== -->
 <script>
     const SUPABASE_URL = 'https://mihmbaoppajmfjijylzp.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_P36i3ifn1DHvUnlaQUnrUA_M_L1crW8';
@@ -523,6 +550,7 @@
     let cacheProdutos = [];
     let cacheEstoqueOp = [];
     let cacheMovs = [];
+    let cacheLogCompleto = [];
     let cacheOcupacaoMes = [];
     let chartOcupacao = null;
 
@@ -590,7 +618,7 @@
     }
 
     function mudarAba(aba) {
-        ['cliente', 'bipagem', 'estoque', 'faturamento'].forEach(id => {
+        ['cliente', 'bipagem', 'estoque', 'faturamento', 'log'].forEach(id => {
             document.getElementById(`sec-${id}`).classList.add('hidden');
             const btn = document.getElementById(`tab-${id}`);
             if (btn) {
@@ -606,12 +634,14 @@
         }
         if (aba === 'bipagem') setTimeout(() => document.getElementById('inputBipagem').focus(), 100);
         if (aba === 'faturamento') carregarFaturamento();
+        if (aba === 'log') carregarLogMovimentacoes();
     }
 
     async function recarregarTudo() {
         await carregarVisaoCliente();
         await carregarDadosOperacao();
         await carregarFaturamento();
+        await carregarLogMovimentacoes();
     }
 
     async function carregarVisaoCliente() {
@@ -788,7 +818,6 @@
         e.preventDefault();
         const codigo = document.getElementById('inputBipagem').value.trim();
         const qtdInformada = Math.max(1, parseInt(document.getElementById('inputQtdBipagem').value) || 1);
-        const obs = document.getElementById('inputObsBipagem').value.trim();
         if (!codigo) return;
 
         const { data: itemSn } = await sb.from('hc_estoque').select('*, hc_produtos(*)').ilike('sn', codigo).maybeSingle();
@@ -804,8 +833,9 @@
                 }
                 await sb.from('hc_estoque').update({ status: 'LOCADO', updated_at: new Date().toISOString() }).eq('id', itemSn.id);
                 await sb.from('hc_movimentacoes').insert({
-                    produto_id: prod.id, sn: itemSn.sn, tipo: 'SAIDA', quantidade: 1,
-                    posicoes_movimentadas: -pos, observacao: obs, usuario_email: usuarioAtual.email
+                    produto_id: prod.id, codigo: prod.codigo, cdb: prod.cdb, descricao: prod.descricao,
+                    sn: itemSn.sn, tipo: 'SAIDA', quantidade: 1,
+                    posicoes_movimentadas: -pos, usuario_email: usuarioAtual.email
                 });
                 await atualizarPicoDiario();
                 mostrarFeedback(true, `✅ <strong>SAÍDA registrada:</strong> ${prod.descricao} — SN <strong>${itemSn.sn}</strong> (-${fmtNum(pos)} pos.)`);
@@ -816,8 +846,9 @@
                 }
                 await sb.from('hc_estoque').update({ status: 'EM_ESTOQUE', updated_at: new Date().toISOString() }).eq('id', itemSn.id);
                 await sb.from('hc_movimentacoes').insert({
-                    produto_id: prod.id, sn: itemSn.sn, tipo: 'ENTRADA', quantidade: 1,
-                    posicoes_movimentadas: pos, observacao: obs, usuario_email: usuarioAtual.email
+                    produto_id: prod.id, codigo: prod.codigo, cdb: prod.cdb, descricao: prod.descricao,
+                    sn: itemSn.sn, tipo: 'ENTRADA', quantidade: 1,
+                    posicoes_movimentadas: pos, usuario_email: usuarioAtual.email
                 });
                 await atualizarPicoDiario();
                 mostrarFeedback(true, `✅ <strong>ENTRADA registrada:</strong> ${prod.descricao} — SN <strong>${itemSn.sn}</strong> (+${fmtNum(pos)} pos.)`);
@@ -854,8 +885,9 @@
             const novoSaldo = saldoAtual - qtdInformada;
             await sb.from('hc_estoque').update({ quantidade: novoSaldo, updated_at: new Date().toISOString() }).eq('id', estLinha.id);
             await sb.from('hc_movimentacoes').insert({
-                produto_id: prodSemSn.id, sn: null, tipo: 'SAIDA', quantidade: qtdInformada,
-                posicoes_movimentadas: -posMov, observacao: obs, usuario_email: usuarioAtual.email
+                produto_id: prodSemSn.id, codigo: prodSemSn.codigo, cdb: prodSemSn.cdb, descricao: prodSemSn.descricao,
+                sn: null, tipo: 'SAIDA', quantidade: qtdInformada,
+                posicoes_movimentadas: -posMov, usuario_email: usuarioAtual.email
             });
             await atualizarPicoDiario();
             mostrarFeedback(true, `✅ <strong>SAÍDA:</strong> ${qtdInformada}x ${prodSemSn.descricao} (Saldo: ${novoSaldo} | -${fmtNum(posMov)} pos.)`);
@@ -867,8 +899,9 @@
                 await sb.from('hc_estoque').insert({ produto_id: prodSemSn.id, sn: null, quantidade: novoSaldo, status: 'EM_ESTOQUE' });
             }
             await sb.from('hc_movimentacoes').insert({
-                produto_id: prodSemSn.id, sn: null, tipo: 'ENTRADA', quantidade: qtdInformada,
-                posicoes_movimentadas: posMov, observacao: obs, usuario_email: usuarioAtual.email
+                produto_id: prodSemSn.id, codigo: prodSemSn.codigo, cdb: prodSemSn.cdb, descricao: prodSemSn.descricao,
+                sn: null, tipo: 'ENTRADA', quantidade: qtdInformada,
+                posicoes_movimentadas: posMov, usuario_email: usuarioAtual.email
             });
             await atualizarPicoDiario();
             mostrarFeedback(true, `✅ <strong>ENTRADA:</strong> ${qtdInformada}x ${prodSemSn.descricao} (Saldo: ${novoSaldo} | +${fmtNum(posMov)} pos.)`);
@@ -906,7 +939,7 @@
                     <td class="px-4 py-2.5 font-mono text-neutral-300">${m.sn || 'Sem SN'}</td>
                     <td class="px-4 py-2.5 text-center font-mono font-bold text-white">${m.quantidade}</td>
                     <td class="px-4 py-2.5 text-right font-mono font-bold ${posColor}">${sinal}${fmtNum(m.posicoes_movimentadas)}</td>
-                    <td class="px-4 py-2.5 text-neutral-400">${m.observacao || m.usuario_email || '—'}</td>
+                    <td class="px-4 py-2.5 text-neutral-400">${m.usuario_email || '—'}</td>
                 </tr>
             `;
         }).join('');
@@ -1246,15 +1279,99 @@
         });
     }
 
+    async function carregarLogMovimentacoes() {
+        const { data, error } = await sb
+            .from('hc_movimentacoes')
+            .select('*, hc_produtos(codigo, cdb, descricao)')
+            .order('data_movimento', { ascending: false })
+            .limit(500);
+        if (error) {
+            console.error('Erro ao carregar log:', error);
+            return;
+        }
+        cacheLogCompleto = (data || []).map(m => ({
+            ...m,
+            codigo_exib: m.codigo || m.hc_produtos?.codigo || '—',
+            cdb_exib: m.cdb || m.hc_produtos?.cdb || '—',
+            desc_exib: m.descricao || m.hc_produtos?.descricao || '—',
+            user_exib: m.usuario_email || '—'
+        }));
+        renderizarTabelaLog();
+    }
+
+    function filtrarListaLog() {
+        const termo = (document.getElementById('logBusca')?.value || '').toLowerCase().trim();
+        const tipo = document.getElementById('logFiltroTipo')?.value || 'TODOS';
+        const dtIni = document.getElementById('logDataIni')?.value || '';
+        const dtFim = document.getElementById('logDataFim')?.value || '';
+
+        return cacheLogCompleto.filter(m => {
+            if (tipo !== 'TODOS' && m.tipo !== tipo) return false;
+            const diaMov = m.data_movimento ? m.data_movimento.slice(0, 10) : '';
+            if (dtIni && diaMov < dtIni) return false;
+            if (dtFim && diaMov > dtFim) return false;
+            if (termo) {
+                const alvo = `${m.codigo_exib} ${m.cdb_exib} ${m.desc_exib} ${m.sn || ''} ${m.user_exib} ${m.tipo}`.toLowerCase();
+                if (!alvo.includes(termo)) return false;
+            }
+            return true;
+        });
+    }
+
+    function renderizarTabelaLog() {
+        const tbody = document.getElementById('tbodyLogCompleto');
+        if (!tbody) return;
+        const lista = filtrarListaLog();
+
+        if (!lista.length) {
+            tbody.innerHTML = `<tr><td colspan="9" class="px-4 py-8 text-center text-neutral-500">Nenhum registro no log para o filtro selecionado.</td></tr>`;
+            return;
+        }
+
+        tbody.innerHTML = lista.map(m => {
+            const isEntrada = m.tipo === 'ENTRADA';
+            const badge = isEntrada
+                ? `<span class="px-2 py-0.5 rounded bg-emerald-950 text-emerald-400 border border-emerald-700/50 font-bold">ENTRADA</span>`
+                : `<span class="px-2 py-0.5 rounded bg-orange-950 text-orange-400 border border-orange-700/50 font-bold">SAÍDA</span>`;
+            const posVal = Number(m.posicoes_movimentadas || 0);
+            const posColor = posVal >= 0 ? 'text-emerald-400' : 'text-orange-400';
+            const sinal = posVal > 0 ? '+' : '';
+            return `
+                <tr class="hover:bg-neutral-800/60">
+                    <td class="px-4 py-2.5 text-neutral-400 whitespace-nowrap">${new Date(m.data_movimento).toLocaleString('pt-BR')}</td>
+                    <td class="px-4 py-2.5">${badge}</td>
+                    <td class="px-4 py-2.5 font-mono text-neutral-200">${m.user_exib}</td>
+                    <td class="px-4 py-2.5 font-mono font-bold text-white">${m.codigo_exib}</td>
+                    <td class="px-4 py-2.5 font-mono text-neutral-400">${m.cdb_exib}</td>
+                    <td class="px-4 py-2.5 font-medium text-neutral-100">${m.desc_exib}</td>
+                    <td class="px-4 py-2.5 font-mono font-bold text-orange-400">${m.sn || 'Sem SN'}</td>
+                    <td class="px-4 py-2.5 text-center font-mono font-bold text-white">${m.quantidade}</td>
+                    <td class="px-4 py-2.5 text-right font-mono font-bold ${posColor}">${sinal}${fmtNum(posVal)}</td>
+                </tr>
+            `;
+        }).join('');
+    }
+
+    function exportarLogCsv() {
+        const lista = filtrarListaLog();
+        if (!lista.length) return alert('Não há registros no log para exportar.');
+        const linhas = ['data_hora;tipo;usuario_email;codigo;cdb;descricao;sn;quantidade;posicoes_movimentadas'];
+        lista.forEach(m => {
+            const dt = m.data_movimento ? new Date(m.data_movimento).toLocaleString('pt-BR') : '';
+            linhas.push(`"${dt}";${m.tipo};${m.user_exib};${m.codigo_exib};${m.cdb_exib};"${String(m.desc_exib).replace(/"/g, '""')}";${m.sn || ''};${m.quantidade};${Number(m.posicoes_movimentadas || 0).toFixed(2)}`);
+        });
+        const blob = new Blob(["\uFEFF" + linhas.join('\n')], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `log_movimentacoes_health_clean_${hojeISO()}.csv`;
+        a.click();
+        URL.revokeObjectURL(url);
+    }
+
     function fecharModal(id) {
         document.getElementById(id).classList.add('hidden');
     }
 </script>
 </body>
 </html>
-'''
-
-with open('index.html', 'w', encoding='utf-8') as f:
-    f.write(html_segura)
-
-print("index.html no padrão Preto & Laranja da Segura gerado com sucesso.")
