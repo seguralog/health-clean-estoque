@@ -1,30 +1,92 @@
-<button type="button" onclick="copiarTexto('texto-alvo', this)"
-  class="px-3 py-1.5 bg-neutral-800 hover:bg-neutral-700 text-white text-xs font-bold rounded-lg transition">
-  Copiar
-</button>
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Health Clean — Segura Logística</title>
+    <link rel="icon" href="logo_cavalo.png" type="image/png">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-thumb { background: #ea580c; border-radius: 4px; }
+        ::-webkit-scrollbar-track { background: #171717; }
+        @media print {
+            .no-print { display: none !important; }
+            body { background: white !important; color: black !important; }
+        }
+    </style>
+</head>
+<body class="bg-neutral-950 text-neutral-100 min-h-screen font-sans antialiased">
 
-<script>
-async function copiarTexto(elementId, btn) {
-  const el = document.getElementById(elementId);
-  if (!el) return;
-  const texto = (el.value ?? el.innerText ?? '').trim();
-  if (!texto) return;
+<!-- ==================== TELA DE LOGIN ==================== -->
+<div id="telaLogin" class="min-h-screen flex items-center justify-center p-4 bg-black">
+    <div class="bg-white rounded-xl shadow-2xl w-full max-w-sm overflow-hidden text-center p-8 space-y-6 border-t-4 border-orange-600 text-neutral-800">
+        <div class="mx-auto h-20 mb-2 flex items-center justify-center">
+            <img src="logo_segura.png" alt="Segura Logística" class="max-h-full object-contain"
+                onerror="this.outerHTML='<div class=\'bg-orange-600 text-white w-16 h-16 rounded-2xl flex items-center justify-center font-black text-4xl shadow-lg\'>S</div>'">
+        </div>
 
-  try {
-    await navigator.clipboard.writeText(texto);
-  } catch {
-    const temp = document.createElement('textarea');
-    temp.value = texto;
-    document.body.appendChild(temp);
-    temp.select();
-    document.execCommand('copy');
-    document.body.removeChild(temp);
-  }
+        <div>
+            <h1 class="text-2xl font-black text-neutral-900 uppercase tracking-wide">Health Clean</h1>
+            <p class="text-xs text-neutral-500 mt-1 font-semibold">Segura Logística • Estoque & Ocupação</p>
+        </div>
 
-  if (btn) {
-    const original = btn.innerText;
-    btn.innerText = 'Copiado!';
-    setTimeout(() => { btn.innerText = original; }, 1500);
-  }
-}
-</script>
+        <form id="formLogin" onsubmit="fazerLogin(event)" class="space-y-4 text-left">
+            <div>
+                <label class="block text-xs font-bold text-neutral-700 mb-1">E-mail</label>
+                <input type="email" id="loginEmail" required placeholder="seu@seguralogistica.com.br"
+                    class="w-full border-2 border-neutral-200 rounded-lg px-3.5 py-2.5 text-sm bg-neutral-50 font-semibold text-neutral-900 focus:border-orange-600 outline-none transition">
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-neutral-700 mb-1">Senha</label>
+                <input type="password" id="loginSenha" required placeholder="••••••••"
+                    class="w-full border-2 border-neutral-200 rounded-lg px-3.5 py-2.5 text-sm bg-neutral-50 font-semibold text-neutral-900 focus:border-orange-600 outline-none transition">
+            </div>
+            <div id="erroLogin" class="hidden text-xs text-red-700 bg-red-50 border border-red-200 rounded-lg p-2.5 font-semibold"></div>
+            <button type="submit" id="btnEntrar"
+                class="w-full bg-orange-600 hover:bg-orange-700 text-white font-bold py-3 rounded-lg shadow-md transition uppercase tracking-wider text-sm">
+                Entrar
+            </button>
+        </form>
+    </div>
+</div>
+
+<!-- ==================== APLICAÇÃO PRINCIPAL ==================== -->
+<div id="appContainer" class="hidden min-h-screen flex flex-col">
+
+    <!-- CABEÇALHO PRETO & LARANJA -->
+    <header class="bg-black border-b border-neutral-800 sticky top-0 z-20 shadow-lg no-print">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <img src="logo_cavalo.png" alt="Segura Logística" class="h-9 w-9 object-contain"
+                    onerror="this.outerHTML='<div class=\'bg-orange-600 text-white w-9 h-9 rounded-lg flex items-center justify-center font-black text-base shadow\'>S</div>'">
+                <div>
+                    <div class="font-black text-base leading-tight tracking-wide text-white uppercase">
+                        Health Clean <span class="ml-1.5 text-[10px] uppercase px-2 py-0.5 rounded bg-orange-600 text-white font-bold">Segura</span>
+                    </div>
+                    <div id="emailUsuarioHeader" class="text-[11px] text-orange-400 font-mono"></div>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <button onclick="recarregarTudo()" class="text-xs bg-neutral-900 hover:bg-neutral-800 text-neutral-200 px-3 py-1.5 rounded-lg border border-neutral-700 font-semibold transition">
+                    Atualizar
+                </button>
+                <button onclick="fazerLogout()" class="text-xs bg-orange-600 hover:bg-orange-700 text-white px-3 py-1.5 rounded-lg font-bold transition">
+                    Sair
+                </button>
+            </div>
+        </div>
+
+        <!-- NAVEGAÇÃO -->
+        <nav id="navOperacao" class="bg-neutral-900 border-t border-neutral-800">
+            <div class="max-w-7xl mx-auto px-4 flex overflow-x-auto gap-1.5 py-2 text-xs font-bold">
+                <button onclick="mudarAba('bipagem')" id="tab-bipagem" class="px-4 py-2 rounded-lg transition whitespace-nowrap">Bipagem (Entrada / Saída)</button>
+                <button onclick="mudarAba('estoque')" id="tab-estoque" class="px-4 py-2 rounded-lg transition whitespace-nowrap">Estoque & Cadastro</button>
+                <button onclick="mudarAba('faturamento')" id="tab-faturamento" class="px-4 py-2 rounded-lg transition whitespace-nowrap">Ocupação & Faturamento</button>
+                <button onclick="mudarAba('cliente')" id="tab-cliente" class="px-4 py-2 rounded-lg transition whitespace-nowrap">Posição p/ Cliente</button>
+                <button onclick="mudarAba('log')" id="tab-log" class="px-4 py-2 rounded-lg transition whitespace-nowrap">Log Movimentações</button>
+            </div>
+        </
