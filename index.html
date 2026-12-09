@@ -3,44 +3,51 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Health Clean — Gestão de Estoque & Ocupação</title>
+    <title>Health Clean — Segura Logística</title>
+    <link rel="icon" href="logo_cavalo.png" type="image/png">
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-thumb { background: #ea580c; border-radius: 4px; }
+        ::-webkit-scrollbar-track { background: #171717; }
         @media print {
             .no-print { display: none !important; }
-            body { background: white !important; }
-            .print-only { display: block !important; }
+            body { background: white !important; color: black !important; }
         }
     </style>
 </head>
-<body class="bg-slate-50 text-slate-800 min-h-screen font-sans">
+<body class="bg-neutral-950 text-neutral-100 min-h-screen font-sans antialiased">
 
 <!-- ==================== TELA DE LOGIN ==================== -->
-<div id="telaLogin" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-slate-900 via-slate-800 to-teal-900">
-    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md p-8 border-t-4 border-teal-600">
-        <div class="text-center mb-6">
-            <div class="w-14 h-14 bg-teal-600 text-white rounded-xl flex items-center justify-center text-2xl font-black mx-auto mb-3 shadow-md">HC</div>
-            <h1 class="text-2xl font-black text-slate-900 tracking-tight">Health Clean</h1>
-            <p class="text-xs text-slate-500 mt-1">Gestão de Estoque & Ocupação — Segura Logística</p>
+<div id="telaLogin" class="min-h-screen flex items-center justify-center p-4 bg-black">
+    <div class="bg-white rounded-xl shadow-2xl w-full max-w-sm overflow-hidden text-center p-8 space-y-6 border-t-4 border-orange-600 text-neutral-800">
+        <div class="mx-auto h-20 mb-2 flex items-center justify-center">
+            <img src="logo_segura.png" alt="Segura Logística" class="max-h-full object-contain"
+                onerror="this.outerHTML='<div class=\'bg-orange-600 text-white w-16 h-16 rounded-2xl flex items-center justify-center font-black text-4xl shadow-lg\'>S</div>'">
         </div>
 
-        <form id="formLogin" onsubmit="fazerLogin(event)" class="space-y-4">
+        <div>
+            <h1 class="text-2xl font-black text-neutral-900 uppercase tracking-wide">Health Clean</h1>
+            <p class="text-xs text-neutral-500 mt-1 font-semibold">Segura Logística • Estoque & Ocupação</p>
+        </div>
+
+        <form id="formLogin" onsubmit="fazerLogin(event)" class="space-y-4 text-left">
             <div>
-                <label class="block text-xs font-bold text-slate-600 uppercase mb-1">E-mail</label>
+                <label class="block text-xs font-bold text-neutral-700 mb-1">E-mail</label>
                 <input type="email" id="loginEmail" required placeholder="seu@seguralogistica.com.br"
-                    class="w-full border border-slate-300 rounded-lg px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none">
+                    class="w-full border-2 border-neutral-200 rounded-lg px-3.5 py-2.5 text-sm bg-neutral-50 font-semibold text-neutral-900 focus:border-orange-600 outline-none transition">
             </div>
             <div>
-                <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Senha</label>
+                <label class="block text-xs font-bold text-neutral-700 mb-1">Senha</label>
                 <input type="password" id="loginSenha" required placeholder="••••••••"
-                    class="w-full border border-slate-300 rounded-lg px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none">
+                    class="w-full border-2 border-neutral-200 rounded-lg px-3.5 py-2.5 text-sm bg-neutral-50 font-semibold text-neutral-900 focus:border-orange-600 outline-none transition">
             </div>
-            <div id="erroLogin" class="hidden text-xs text-red-600 bg-red-50 border border-red-200 rounded-lg p-2.5"></div>
+            <div id="erroLogin" class="hidden text-xs text-red-700 bg-red-50 border border-red-200 rounded-lg p-2.5 font-semibold"></div>
             <button type="submit" id="btnEntrar"
-                class="w-full bg-teal-600 hover:bg-teal-700 text-white font-bold py-2.5 rounded-lg shadow transition text-sm">
-                Entrar no Sistema
+                class="w-full bg-orange-600 hover:bg-orange-700 text-white font-bold py-3 rounded-lg shadow-md transition uppercase tracking-wider text-sm">
+                Entrar
             </button>
         </form>
     </div>
@@ -49,34 +56,37 @@
 <!-- ==================== APLICAÇÃO PRINCIPAL ==================== -->
 <div id="appContainer" class="hidden min-h-screen flex flex-col">
 
-    <!-- CABEÇALHO -->
-    <header class="bg-slate-900 text-white shadow-md no-print">
+    <!-- CABEÇALHO PRETO & LARANJA -->
+    <header class="bg-black border-b border-neutral-800 sticky top-0 z-20 shadow-lg no-print">
         <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
             <div class="flex items-center gap-3">
-                <div class="w-9 h-9 bg-teal-500 text-slate-950 rounded-lg flex items-center justify-center font-black text-sm">HC</div>
+                <img src="logo_cavalo.png" alt="Segura Logística" class="h-9 w-9 object-contain"
+                    onerror="this.outerHTML='<div class=\'bg-orange-600 text-white w-9 h-9 rounded-lg flex items-center justify-center font-black text-base shadow\'>S</div>'">
                 <div>
-                    <div class="font-black text-base leading-tight tracking-tight">Health Clean <span id="badgePerfil" class="ml-2 text-[10px] uppercase px-2 py-0.5 rounded-full bg-teal-500/20 text-teal-300 border border-teal-500/30"></span></div>
-                    <div id="emailUsuarioHeader" class="text-[11px] text-slate-400"></div>
+                    <div class="font-black text-base leading-tight tracking-wide text-white uppercase">
+                        Health Clean <span class="ml-1.5 text-[10px] uppercase px-2 py-0.5 rounded bg-orange-600 text-white font-bold">Segura</span>
+                    </div>
+                    <div id="emailUsuarioHeader" class="text-[11px] text-orange-400 font-mono"></div>
                 </div>
             </div>
 
             <div class="flex items-center gap-2">
-                <button onclick="recarregarTudo()" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-1.5 rounded-lg border border-slate-700 transition">
+                <button onclick="recarregarTudo()" class="text-xs bg-neutral-900 hover:bg-neutral-800 text-neutral-200 px-3 py-1.5 rounded-lg border border-neutral-700 font-semibold transition">
                     Atualizar
                 </button>
-                <button onclick="fazerLogout()" class="text-xs bg-red-600/90 hover:bg-red-700 text-white px-3 py-1.5 rounded-lg font-bold transition">
+                <button onclick="fazerLogout()" class="text-xs bg-orange-600 hover:bg-orange-700 text-white px-3 py-1.5 rounded-lg font-bold transition">
                     Sair
                 </button>
             </div>
         </div>
 
-        <!-- MENU DE NAVEGAÇÃO (APENAS OPERAÇÃO) -->
-        <nav id="navOperacao" class="hidden bg-slate-800 border-t border-slate-700">
-            <div class="max-w-7xl mx-auto px-4 flex overflow-x-auto gap-1 py-1.5 text-xs font-bold">
-                <button onclick="mudarAba('bipagem')" id="tab-bipagem" class="aba-btn px-4 py-2 rounded-lg transition whitespace-nowrap">Bipagem (Entrada / Saída)</button>
-                <button onclick="mudarAba('estoque')" id="tab-estoque" class="aba-btn px-4 py-2 rounded-lg transition whitespace-nowrap">Estoque & Cadastro</button>
-                <button onclick="mudarAba('faturamento')" id="tab-faturamento" class="aba-btn px-4 py-2 rounded-lg transition whitespace-nowrap">Ocupação & Faturamento</button>
-                <button onclick="mudarAba('cliente')" id="tab-cliente" class="aba-btn px-4 py-2 rounded-lg transition whitespace-nowrap">Posição p/ Cliente</button>
+        <!-- NAVEGAÇÃO -->
+        <nav id="navOperacao" class="bg-neutral-900 border-t border-neutral-800">
+            <div class="max-w-7xl mx-auto px-4 flex overflow-x-auto gap-1.5 py-2 text-xs font-bold">
+                <button onclick="mudarAba('bipagem')" id="tab-bipagem" class="px-4 py-2 rounded-lg transition whitespace-nowrap">Bipagem (Entrada / Saída)</button>
+                <button onclick="mudarAba('estoque')" id="tab-estoque" class="px-4 py-2 rounded-lg transition whitespace-nowrap">Estoque & Cadastro</button>
+                <button onclick="mudarAba('faturamento')" id="tab-faturamento" class="px-4 py-2 rounded-lg transition whitespace-nowrap">Ocupação & Faturamento</button>
+                <button onclick="mudarAba('cliente')" id="tab-cliente" class="px-4 py-2 rounded-lg transition whitespace-nowrap">Posição p/ Cliente</button>
             </div>
         </nav>
     </header>
@@ -84,59 +94,59 @@
     <!-- CONTEÚDO PRINCIPAL -->
     <main class="max-w-7xl w-full mx-auto px-4 py-6 flex-1 space-y-6">
 
-        <!-- ==================== ABA 1: POSIÇÃO P/ CLIENTE (LIMPA, SEM VALORES) ==================== -->
+        <!-- ==================== ABA 1: POSIÇÃO P/ CLIENTE ==================== -->
         <section id="sec-cliente" class="hidden space-y-5">
-            <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center justify-between gap-3 bg-neutral-900 p-5 rounded-xl border border-neutral-800">
                 <div>
-                    <h2 class="text-xl font-black text-slate-900">Posição de Estoque (Visão Cliente)</h2>
-                    <p class="text-xs text-slate-500">Consulta limpa sem posições ocupadas nem valores — pronta para envio à Health Clean.</p>
+                    <h2 class="text-xl font-black text-white uppercase tracking-wide">Posição de Estoque (Visão Cliente)</h2>
+                    <p class="text-xs text-neutral-400 mt-0.5">Consulta limpa sem posições ocupadas nem valores — pronta para envio à Health Clean.</p>
                 </div>
-                <button onclick="exportarEstoqueClienteCsv()" class="no-print bg-teal-600 hover:bg-teal-700 text-white px-4 py-2 rounded-lg text-xs font-bold shadow transition">
+                <button onclick="exportarEstoqueClienteCsv()" class="no-print bg-orange-600 hover:bg-orange-700 text-white px-4 py-2.5 rounded-lg text-xs font-bold shadow transition">
                     Exportar Posição (CSV)
                 </button>
             </div>
 
-            <!-- KPIs Cliente -->
+            <!-- KPIs -->
             <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-                <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
-                    <div class="text-[11px] font-bold text-slate-500 uppercase">Unidades em Estoque</div>
-                    <div id="cliKpiEmEstoque" class="text-2xl font-black text-teal-700 mt-1">0</div>
+                <div class="bg-neutral-900 p-4 rounded-xl border border-neutral-800 border-b-4 border-b-orange-600">
+                    <div class="text-[11px] font-bold text-neutral-400 uppercase">Unidades em Estoque</div>
+                    <div id="cliKpiEmEstoque" class="text-2xl font-black text-orange-500 font-mono mt-1">0</div>
                 </div>
-                <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
-                    <div class="text-[11px] font-bold text-slate-500 uppercase">Com SN (Em Estoque)</div>
-                    <div id="cliKpiSnDisp" class="text-2xl font-black text-slate-800 mt-1">0</div>
+                <div class="bg-neutral-900 p-4 rounded-xl border border-neutral-800 border-b-4 border-b-emerald-500">
+                    <div class="text-[11px] font-bold text-neutral-400 uppercase">Com SN (Em Estoque)</div>
+                    <div id="cliKpiSnDisp" class="text-2xl font-black text-white font-mono mt-1">0</div>
                 </div>
-                <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
-                    <div class="text-[11px] font-bold text-slate-500 uppercase">Com SN (Em Locação)</div>
-                    <div id="cliKpiSnLocado" class="text-2xl font-black text-amber-600 mt-1">0</div>
+                <div class="bg-neutral-900 p-4 rounded-xl border border-neutral-800 border-b-4 border-b-amber-400">
+                    <div class="text-[11px] font-bold text-neutral-400 uppercase">Com SN (Em Locação)</div>
+                    <div id="cliKpiSnLocado" class="text-2xl font-black text-amber-400 font-mono mt-1">0</div>
                 </div>
-                <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
-                    <div class="text-[11px] font-bold text-slate-500 uppercase">Tipos de Produtos</div>
-                    <div id="cliKpiSkus" class="text-2xl font-black text-slate-800 mt-1">0</div>
+                <div class="bg-neutral-900 p-4 rounded-xl border border-neutral-800 border-b-4 border-b-neutral-500">
+                    <div class="text-[11px] font-bold text-neutral-400 uppercase">Tipos de Produtos</div>
+                    <div id="cliKpiSkus" class="text-2xl font-black text-white font-mono mt-1">0</div>
                 </div>
             </div>
 
-            <!-- Filtros Cliente -->
-            <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-wrap gap-3 items-center no-print">
+            <!-- Filtros -->
+            <div class="bg-neutral-900 p-4 rounded-xl border border-neutral-800 flex flex-wrap gap-3 items-center no-print">
                 <input type="text" id="cliBusca" oninput="renderizarTabelaCliente()" placeholder="Buscar por SN (Tombamento), Código, CDB ou Descrição..."
-                    class="flex-1 min-w-[240px] border border-slate-300 rounded-lg px-3.5 py-2 text-sm outline-none focus:border-teal-500">
-                <select id="cliFiltroStatus" onchange="renderizarTabelaCliente()" class="border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white outline-none">
+                    class="flex-1 min-w-[240px] bg-neutral-950 border border-neutral-700 text-white rounded-lg px-3.5 py-2 text-sm outline-none focus:border-orange-500">
+                <select id="cliFiltroStatus" onchange="renderizarTabelaCliente()" class="bg-neutral-950 border border-neutral-700 text-white rounded-lg px-3 py-2 text-sm outline-none focus:border-orange-500">
                     <option value="TODOS">Todos os Status</option>
                     <option value="EM_ESTOQUE">Apenas Em Estoque</option>
                     <option value="LOCADO">Apenas Em Locação (Fora)</option>
                 </select>
-                <select id="cliFiltroTipo" onchange="renderizarTabelaCliente()" class="border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white outline-none">
+                <select id="cliFiltroTipo" onchange="renderizarTabelaCliente()" class="bg-neutral-950 border border-neutral-700 text-white rounded-lg px-3 py-2 text-sm outline-none focus:border-orange-500">
                     <option value="TODOS">Com SN e Sem SN</option>
                     <option value="COM_SN">Rastreados por SN</option>
                     <option value="SEM_SN">Saldo Agrupado (Sem SN)</option>
                 </select>
             </div>
 
-            <!-- Tabela Cliente -->
-            <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+            <!-- Tabela -->
+            <div class="bg-neutral-900 rounded-xl border border-neutral-800 overflow-hidden">
                 <div class="overflow-x-auto">
                     <table class="w-full text-left text-xs">
-                        <thead class="bg-slate-100 text-slate-600 uppercase border-b border-slate-200">
+                        <thead class="bg-black text-neutral-300 uppercase border-b border-neutral-800">
                             <tr>
                                 <th class="px-4 py-3">Código</th>
                                 <th class="px-4 py-3">CDB / EAN</th>
@@ -147,7 +157,7 @@
                                 <th class="px-4 py-3">Atualizado em</th>
                             </tr>
                         </thead>
-                        <tbody id="tbodyCliente" class="divide-y divide-slate-100"></tbody>
+                        <tbody id="tbodyCliente" class="divide-y divide-neutral-800"></tbody>
                     </table>
                 </div>
             </div>
@@ -157,22 +167,20 @@
         <section id="sec-bipagem" class="hidden space-y-6">
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 <!-- Painel do Leitor -->
-                <div class="lg:col-span-2 bg-white p-6 rounded-xl border border-slate-200 shadow-sm space-y-5">
-                    <div class="flex items-center justify-between">
-                        <div>
-                            <h2 class="text-lg font-black text-slate-900">Bipagem Rápida de Estoque</h2>
-                            <p class="text-xs text-slate-500">Bipe o <strong>SN (Tombamento)</strong> para itens unitários ou o <strong>CDB / Código</strong> para itens sem SN.</p>
-                        </div>
+                <div class="lg:col-span-2 bg-neutral-900 p-6 rounded-xl border border-neutral-800 space-y-5">
+                    <div>
+                        <h2 class="text-lg font-black text-white uppercase tracking-wide">Bipagem Rápida de Estoque</h2>
+                        <p class="text-xs text-neutral-400">Bipe o <strong class="text-orange-400">SN (Tombamento)</strong> para itens unitários ou o <strong class="text-orange-400">CDB / Código</strong> para itens sem SN.</p>
                     </div>
 
                     <!-- Seletor SAÍDA / ENTRADA -->
                     <div class="grid grid-cols-2 gap-3">
                         <button type="button" id="btnModoSaida" onclick="selecionarModoBipagem('SAIDA')"
-                            class="py-3.5 rounded-xl font-black text-sm border-2 transition flex items-center justify-center gap-2">
+                            class="py-3.5 rounded-xl font-black text-sm border-2 transition">
                             SAÍDA (Locação / Debitar)
                         </button>
                         <button type="button" id="btnModoEntrada" onclick="selecionarModoBipagem('ENTRADA')"
-                            class="py-3.5 rounded-xl font-black text-sm border-2 transition flex items-center justify-center gap-2">
+                            class="py-3.5 rounded-xl font-black text-sm border-2 transition">
                             ENTRADA (Retorno / Creditar)
                         </button>
                     </div>
@@ -180,23 +188,23 @@
                     <form id="formBipagem" onsubmit="processarBipagem(event)" class="space-y-4">
                         <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
                             <div class="md:col-span-3">
-                                <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Código Bipado (SN, CDB ou Código) *</label>
+                                <label class="block text-xs font-bold text-neutral-300 uppercase mb-1">Código Bipado (SN, CDB ou Código) *</label>
                                 <input type="text" id="inputBipagem" required autocomplete="off"
                                     placeholder="Aguardando leitura do código de barras..."
-                                    class="w-full border-2 border-slate-300 rounded-xl px-4 py-3 text-base font-mono font-bold focus:border-teal-600 outline-none">
+                                    class="w-full bg-neutral-950 border-2 border-neutral-700 text-white rounded-xl px-4 py-3 text-base font-mono font-bold focus:border-orange-500 outline-none">
                             </div>
                             <div>
-                                <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Qtd (Sem SN)</label>
+                                <label class="block text-xs font-bold text-neutral-300 uppercase mb-1">Qtd (Sem SN)</label>
                                 <input type="number" id="inputQtdBipagem" value="1" min="1"
-                                    class="w-full border-2 border-slate-300 rounded-xl px-3 py-3 text-base font-bold text-center focus:border-teal-600 outline-none">
+                                    class="w-full bg-neutral-950 border-2 border-neutral-700 text-white rounded-xl px-3 py-3 text-base font-mono font-bold text-center focus:border-orange-500 outline-none">
                             </div>
                         </div>
 
                         <div class="flex flex-wrap gap-3 items-end">
                             <div class="flex-1 min-w-[200px]">
-                                <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Observação / Paciente / OS (Opcional)</label>
+                                <label class="block text-xs font-bold text-neutral-300 uppercase mb-1">Observação / Paciente / OS (Opcional)</label>
                                 <input type="text" id="inputObsBipagem" placeholder="Ex: Pedido #1042 - Retirada motorista João"
-                                    class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs outline-none focus:border-teal-500">
+                                    class="w-full bg-neutral-950 border border-neutral-700 text-white rounded-lg px-3 py-2.5 text-xs outline-none focus:border-orange-500">
                             </div>
                             <button type="submit" id="btnConfirmarBipagem"
                                 class="px-6 py-2.5 rounded-lg font-bold text-sm text-white shadow transition">
@@ -205,42 +213,42 @@
                         </div>
                     </form>
 
-                    <!-- Feedback da Última Bipagem -->
+                    <!-- Feedback -->
                     <div id="feedbackBipagem" class="hidden p-4 rounded-xl text-sm font-medium border"></div>
                 </div>
 
-                <!-- Resumo Instantâneo de Ocupação -->
-                <div class="bg-slate-900 text-white p-6 rounded-xl shadow-sm flex flex-col justify-between space-y-4">
+                <!-- Resumo Ocupação -->
+                <div class="bg-black border border-neutral-800 border-t-4 border-t-orange-600 text-white p-6 rounded-xl flex flex-col justify-between space-y-4">
                     <div>
-                        <div class="text-xs font-bold uppercase text-teal-400">Ocupação em Tempo Real</div>
+                        <div class="text-xs font-black uppercase text-orange-500 tracking-wider">Ocupação em Tempo Real</div>
                         <div class="mt-3">
-                            <div class="text-xs text-slate-400">Posições Ocupadas Agora</div>
-                            <div id="opPosicoesAgora" class="text-4xl font-black text-white mt-0.5">0,00</div>
+                            <div class="text-xs text-neutral-400">Posições Ocupadas Agora</div>
+                            <div id="opPosicoesAgora" class="text-4xl font-black font-mono text-white mt-0.5">0,00</div>
                         </div>
-                        <div class="mt-4 pt-4 border-t border-slate-800">
-                            <div class="text-xs text-slate-400">Valor em Estoque Agora</div>
-                            <div id="opValorAgora" class="text-xl font-bold text-teal-300 mt-0.5">R$ 0,00</div>
+                        <div class="mt-4 pt-4 border-t border-neutral-800">
+                            <div class="text-xs text-neutral-400">Valor em Estoque Agora</div>
+                            <div id="opValorAgora" class="text-xl font-bold font-mono text-orange-400 mt-0.5">R$ 0,00</div>
                         </div>
-                        <div class="mt-4 pt-4 border-t border-slate-800">
-                            <div class="text-xs text-slate-400">Pico Registrado Hoje</div>
-                            <div id="opPicoHoje" class="text-lg font-bold text-amber-400 mt-0.5">0,00 pos.</div>
+                        <div class="mt-4 pt-4 border-t border-neutral-800">
+                            <div class="text-xs text-neutral-400">Pico Registrado Hoje</div>
+                            <div id="opPicoHoje" class="text-lg font-bold font-mono text-emerald-400 mt-0.5">0,00 pos.</div>
                         </div>
                     </div>
-                    <div class="text-[11px] text-slate-400 bg-slate-800/80 p-3 rounded-lg">
+                    <div class="text-[11px] text-neutral-400 bg-neutral-900 border border-neutral-800 p-3 rounded-lg">
                         Cada saída debita as posições imediatamente. O pico diário preserva o maior volume atingido no dia para fins de faturamento.
                     </div>
                 </div>
             </div>
 
-            <!-- Histórico de Movimentações -->
-            <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
-                <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 flex justify-between items-center">
-                    <h3 class="font-bold text-sm text-slate-800">Últimas Movimentações (Bipagens)</h3>
-                    <span class="text-[11px] text-slate-500">Últimos 40 registros</span>
+            <!-- Histórico -->
+            <div class="bg-neutral-900 rounded-xl border border-neutral-800 overflow-hidden">
+                <div class="px-4 py-3 bg-black border-b border-neutral-800 flex justify-between items-center">
+                    <h3 class="font-bold text-sm text-white uppercase tracking-wide">Últimas Movimentações (Bipagens)</h3>
+                    <span class="text-[11px] text-neutral-400">Últimos 40 registros</span>
                 </div>
                 <div class="overflow-x-auto">
                     <table class="w-full text-left text-xs">
-                        <thead class="bg-slate-100 text-slate-600 uppercase">
+                        <thead class="bg-neutral-950 text-neutral-400 uppercase border-b border-neutral-800">
                             <tr>
                                 <th class="px-4 py-2.5">Data / Hora</th>
                                 <th class="px-4 py-2.5">Tipo</th>
@@ -251,7 +259,7 @@
                                 <th class="px-4 py-2.5">Obs. / Operador</th>
                             </tr>
                         </thead>
-                        <tbody id="tbodyMovimentacoes" class="divide-y divide-slate-100"></tbody>
+                        <tbody id="tbodyMovimentacoes" class="divide-y divide-neutral-800"></tbody>
                     </table>
                 </div>
             </div>
@@ -259,37 +267,37 @@
 
         <!-- ==================== ABA 3: ESTOQUE & CADASTRO ==================== -->
         <section id="sec-estoque" class="hidden space-y-5">
-            <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center justify-between gap-3 bg-neutral-900 p-5 rounded-xl border border-neutral-800">
                 <div>
-                    <h2 class="text-xl font-black text-slate-900">Estoque Interno & Cadastros</h2>
-                    <p class="text-xs text-slate-500">Gerencie produtos, tombamentos (SN), valores de seguro e posições ocupadas.</p>
+                    <h2 class="text-xl font-black text-white uppercase tracking-wide">Estoque Interno & Cadastros</h2>
+                    <p class="text-xs text-neutral-400">Gerencie produtos, tombamentos (SN), valores de seguro e posições ocupadas.</p>
                 </div>
                 <div class="flex flex-wrap gap-2">
-                    <button onclick="abrirModalCsv()" class="bg-slate-800 hover:bg-slate-900 text-white px-4 py-2 rounded-lg text-xs font-bold shadow transition">
+                    <button onclick="abrirModalCsv()" class="bg-neutral-800 hover:bg-neutral-700 text-white border border-neutral-600 px-4 py-2 rounded-lg text-xs font-bold transition">
                         Importar CSV
                     </button>
-                    <button onclick="abrirModalProduto()" class="bg-teal-600 hover:bg-teal-700 text-white px-4 py-2 rounded-lg text-xs font-bold shadow transition">
+                    <button onclick="abrirModalProduto()" class="bg-orange-600 hover:bg-orange-700 text-white px-4 py-2 rounded-lg text-xs font-bold shadow transition">
                         + Novo Produto / Entrada
                     </button>
                 </div>
             </div>
 
-            <!-- Filtros Operação -->
-            <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-wrap gap-3">
+            <!-- Filtros -->
+            <div class="bg-neutral-900 p-4 rounded-xl border border-neutral-800 flex flex-wrap gap-3">
                 <input type="text" id="opBuscaEstoque" oninput="renderizarTabelaOperacao()" placeholder="Pesquisar por Código, CDB, Descrição ou SN..."
-                    class="flex-1 min-w-[240px] border border-slate-300 rounded-lg px-3.5 py-2 text-sm outline-none focus:border-teal-500">
-                <select id="opFiltroStatus" onchange="renderizarTabelaOperacao()" class="border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white outline-none">
+                    class="flex-1 min-w-[240px] bg-neutral-950 border border-neutral-700 text-white rounded-lg px-3.5 py-2 text-sm outline-none focus:border-orange-500">
+                <select id="opFiltroStatus" onchange="renderizarTabelaOperacao()" class="bg-neutral-950 border border-neutral-700 text-white rounded-lg px-3 py-2 text-sm outline-none focus:border-orange-500">
                     <option value="TODOS">Todos os Status</option>
                     <option value="EM_ESTOQUE">Em Estoque</option>
                     <option value="LOCADO">Em Locação (Fora)</option>
                 </select>
             </div>
 
-            <!-- Tabela Estoque Interno -->
-            <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+            <!-- Tabela -->
+            <div class="bg-neutral-900 rounded-xl border border-neutral-800 overflow-hidden">
                 <div class="overflow-x-auto">
                     <table class="w-full text-left text-xs">
-                        <thead class="bg-slate-900 text-white uppercase">
+                        <thead class="bg-black text-neutral-300 uppercase border-b border-neutral-800">
                             <tr>
                                 <th class="px-4 py-3">Código / CDB</th>
                                 <th class="px-4 py-3">Descrição</th>
@@ -301,7 +309,7 @@
                                 <th class="px-4 py-3 text-center">Ações</th>
                             </tr>
                         </thead>
-                        <tbody id="tbodyEstoqueOp" class="divide-y divide-slate-100"></tbody>
+                        <tbody id="tbodyEstoqueOp" class="divide-y divide-neutral-800"></tbody>
                     </table>
                 </div>
             </div>
@@ -309,88 +317,87 @@
 
         <!-- ==================== ABA 4: OCUPAÇÃO & FATURAMENTO ==================== -->
         <section id="sec-faturamento" class="hidden space-y-6">
-            <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center justify-between gap-3 bg-neutral-900 p-5 rounded-xl border border-neutral-800">
                 <div>
-                    <h2 class="text-xl font-black text-slate-900">Ocupação Diária & Fechamento Mensal</h2>
-                    <p class="text-xs text-slate-500">Cobrança pelo Pico Máximo do mês + Seguro (%) + ISS cobrado por dentro.</p>
+                    <h2 class="text-xl font-black text-white uppercase tracking-wide">Ocupação Diária & Fechamento Mensal</h2>
+                    <p class="text-xs text-neutral-400">Cobrança pelo Pico Máximo do mês + Seguro (%) + ISS cobrado por dentro.</p>
                 </div>
                 <div class="flex items-center gap-2 no-print">
                     <input type="month" id="filtroMesFat" onchange="carregarFaturamento()"
-                        class="border border-slate-300 rounded-lg px-3 py-2 text-xs font-bold bg-white outline-none">
-                    <button onclick="window.print()" class="bg-slate-800 hover:bg-slate-900 text-white px-4 py-2 rounded-lg text-xs font-bold shadow transition">
+                        class="bg-neutral-950 border border-neutral-700 text-white rounded-lg px-3 py-2 text-xs font-bold outline-none focus:border-orange-500">
+                    <button onclick="window.print()" class="bg-orange-600 hover:bg-orange-700 text-white px-4 py-2 rounded-lg text-xs font-bold shadow transition">
                         Imprimir / PDF
                     </button>
                 </div>
             </div>
 
-            <!-- KPIs Pico do Mês -->
+            <!-- KPIs Pico -->
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
-                    <div class="text-xs font-bold text-slate-500 uppercase">Pico de Posições no Mês</div>
-                    <div id="fatPicoPos" class="text-3xl font-black text-slate-900 mt-1">0,00</div>
-                    <div id="fatPicoPosData" class="text-[11px] text-slate-500 mt-1">—</div>
+                <div class="bg-neutral-900 p-5 rounded-xl border border-neutral-800 border-b-4 border-b-neutral-500">
+                    <div class="text-xs font-bold text-neutral-400 uppercase">Pico de Posições no Mês</div>
+                    <div id="fatPicoPos" class="text-3xl font-black font-mono text-white mt-1">0,00</div>
+                    <div id="fatPicoPosData" class="text-[11px] text-neutral-400 mt-1">—</div>
                 </div>
-                <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
-                    <div class="text-xs font-bold text-slate-500 uppercase">Pico de Valor em Estoque</div>
-                    <div id="fatPicoValor" class="text-3xl font-black text-teal-700 mt-1">R$ 0,00</div>
-                    <div id="fatPicoValorData" class="text-[11px] text-slate-500 mt-1">—</div>
+                <div class="bg-neutral-900 p-5 rounded-xl border border-neutral-800 border-b-4 border-b-orange-500">
+                    <div class="text-xs font-bold text-neutral-400 uppercase">Pico de Valor em Estoque</div>
+                    <div id="fatPicoValor" class="text-3xl font-black font-mono text-orange-400 mt-1">R$ 0,00</div>
+                    <div id="fatPicoValorData" class="text-[11px] text-neutral-400 mt-1">—</div>
                 </div>
-                <div class="bg-teal-700 text-white p-5 rounded-xl shadow-sm">
-                    <div class="text-xs font-bold text-teal-200 uppercase">Total a Faturar (c/ ISS por Dentro)</div>
-                    <div id="fatTotalGeral" class="text-3xl font-black mt-1">R$ 0,00</div>
-                    <div id="fatResumoIss" class="text-[11px] text-teal-100 mt-1">Inclui R$ 0,00 de ISS</div>
+                <div class="bg-orange-600 text-white p-5 rounded-xl shadow-lg">
+                    <div class="text-xs font-bold text-orange-100 uppercase">Total a Faturar (c/ ISS por Dentro)</div>
+                    <div id="fatTotalGeral" class="text-3xl font-black font-mono mt-1">R$ 0,00</div>
+                    <div id="fatResumoIss" class="text-[11px] text-orange-100 mt-1">Inclui R$ 0,00 de ISS</div>
                 </div>
             </div>
 
-            <!-- Gráfico + Parâmetros de Faturamento -->
+            <!-- Gráfico + Calculadora -->
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                <div class="lg:col-span-2 bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
-                    <h3 class="font-bold text-sm text-slate-800 mb-3">Evolução Diária de Posições Ocupadas</h3>
+                <div class="lg:col-span-2 bg-neutral-900 p-5 rounded-xl border border-neutral-800">
+                    <h3 class="font-bold text-sm text-white uppercase tracking-wide mb-3">Evolução Diária de Posições Ocupadas</h3>
                     <div class="h-64">
                         <canvas id="graficoOcupacao"></canvas>
                     </div>
                 </div>
 
-                <!-- Calculadora de Fechamento -->
-                <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm space-y-4">
-                    <h3 class="font-bold text-sm text-slate-800 border-b pb-2">Parâmetros de Cobrança</h3>
+                <div class="bg-neutral-900 p-5 rounded-xl border border-neutral-800 space-y-4">
+                    <h3 class="font-bold text-sm text-orange-400 uppercase tracking-wide border-b border-neutral-800 pb-2">Parâmetros de Cobrança</h3>
 
                     <div class="space-y-3 text-xs">
                         <div>
-                            <label class="font-bold text-slate-600 block mb-1">Tarifa por Posição (R$)</label>
+                            <label class="font-bold text-neutral-300 block mb-1">Tarifa por Posição (R$)</label>
                             <input type="number" step="0.01" id="paramTarifa" value="50.00" oninput="recalcularFaturamento()"
-                                class="w-full border border-slate-300 rounded-lg px-3 py-2 font-bold">
+                                class="w-full bg-neutral-950 border border-neutral-700 text-white rounded-lg px-3 py-2 font-mono font-bold outline-none focus:border-orange-500">
                         </div>
                         <div>
-                            <label class="font-bold text-slate-600 block mb-1">Taxa de Seguro (% sobre Valor)</label>
+                            <label class="font-bold text-neutral-300 block mb-1">Taxa de Seguro (% sobre Valor)</label>
                             <input type="number" step="0.01" id="paramSeguro" value="0.30" oninput="recalcularFaturamento()"
-                                class="w-full border border-slate-300 rounded-lg px-3 py-2 font-bold">
+                                class="w-full bg-neutral-950 border border-neutral-700 text-white rounded-lg px-3 py-2 font-mono font-bold outline-none focus:border-orange-500">
                         </div>
                         <div>
-                            <label class="font-bold text-slate-600 block mb-1">Alíquota ISS por Dentro (%)</label>
+                            <label class="font-bold text-neutral-300 block mb-1">Alíquota ISS por Dentro (%)</label>
                             <input type="number" step="0.01" id="paramIss" value="5.00" oninput="recalcularFaturamento()"
-                                class="w-full border border-slate-300 rounded-lg px-3 py-2 font-bold">
+                                class="w-full bg-neutral-950 border border-neutral-700 text-white rounded-lg px-3 py-2 font-mono font-bold outline-none focus:border-orange-500">
                         </div>
                     </div>
 
-                    <div class="bg-slate-50 rounded-xl p-4 border border-slate-200 space-y-2 text-xs">
+                    <div class="bg-black rounded-xl p-4 border border-neutral-800 space-y-2 text-xs font-mono">
                         <div class="flex justify-between">
-                            <span class="text-slate-600">Armazenagem (Pico):</span>
-                            <strong id="calcArmazenagem">R$ 0,00</strong>
+                            <span class="text-neutral-400">Armazenagem (Pico):</span>
+                            <strong id="calcArmazenagem" class="text-white">R$ 0,00</strong>
                         </div>
                         <div class="flex justify-between">
-                            <span class="text-slate-600">Seguro:</span>
-                            <strong id="calcSeguro">R$ 0,00</strong>
+                            <span class="text-neutral-400">Seguro:</span>
+                            <strong id="calcSeguro" class="text-white">R$ 0,00</strong>
                         </div>
-                        <div class="flex justify-between border-t pt-2">
-                            <span class="text-slate-700 font-bold">Subtotal Líquido:</span>
-                            <strong id="calcSubtotal">R$ 0,00</strong>
+                        <div class="flex justify-between border-t border-neutral-800 pt-2">
+                            <span class="text-neutral-300 font-bold">Subtotal Líquido:</span>
+                            <strong id="calcSubtotal" class="text-white">R$ 0,00</strong>
                         </div>
-                        <div class="flex justify-between text-amber-700">
-                            <span>ISS por Dentro (Gross-up):</span>
+                        <div class="flex justify-between text-amber-400">
+                            <span>ISS por Dentro:</span>
                             <strong id="calcIss">R$ 0,00</strong>
                         </div>
-                        <div class="flex justify-between border-t border-slate-300 pt-2 text-sm font-black text-teal-800">
+                        <div class="flex justify-between border-t border-neutral-700 pt-2 text-sm font-black text-orange-500">
                             <span>TOTAL NF:</span>
                             <span id="calcTotal">R$ 0,00</span>
                         </div>
@@ -402,101 +409,100 @@
 </div>
 
 <!-- ==================== MODAL: NOVO / EDITAR PRODUTO ==================== -->
-<div id="modalProduto" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden border-t-4 border-teal-600">
-        <div class="px-5 py-4 bg-slate-50 border-b flex justify-between items-center">
-            <h3 id="tituloModalProduto" class="font-black text-sm text-slate-900 uppercase">Cadastrar Produto / Entrada</h3>
-            <button onclick="fecharModal('modalProduto')" class="text-slate-400 hover:text-slate-700 font-bold">✕</button>
+<div id="modalProduto" class="hidden fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4">
+    <div class="bg-neutral-900 text-neutral-100 rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden border border-neutral-800 border-t-4 border-t-orange-600">
+        <div class="px-5 py-4 bg-black border-b border-neutral-800 flex justify-between items-center">
+            <h3 id="tituloModalProduto" class="font-black text-sm text-white uppercase">Cadastrar Produto / Entrada</h3>
+            <button onclick="fecharModal('modalProduto')" class="text-neutral-400 hover:text-white font-bold">✕</button>
         </div>
         <form id="formProduto" onsubmit="salvarProduto(event)" class="p-5 space-y-4 text-xs">
             <input type="hidden" id="prodIdEdit">
             <div class="grid grid-cols-2 gap-3">
                 <div>
-                    <label class="font-bold text-slate-600">Código Interno *</label>
+                    <label class="font-bold text-neutral-300">Código Interno *</label>
                     <input type="text" id="prodCodigo" required placeholder="Ex: HC-001"
-                        class="w-full border rounded-lg px-3 py-2 mt-1 outline-none focus:border-teal-500">
+                        class="w-full bg-neutral-950 border border-neutral-700 text-white rounded-lg px-3 py-2 mt-1 outline-none focus:border-orange-500">
                 </div>
                 <div>
-                    <label class="font-bold text-slate-600">CDB / EAN (vazio = igual Código)</label>
+                    <label class="font-bold text-neutral-300">CDB / EAN (vazio = igual Código)</label>
                     <input type="text" id="prodCdb" placeholder="Ex: 7890001112223"
-                        class="w-full border rounded-lg px-3 py-2 mt-1 outline-none focus:border-teal-500">
+                        class="w-full bg-neutral-950 border border-neutral-700 text-white rounded-lg px-3 py-2 mt-1 outline-none focus:border-orange-500">
                 </div>
             </div>
             <div>
-                <label class="font-bold text-slate-600">Descrição do Equipamento / Produto *</label>
+                <label class="font-bold text-neutral-300">Descrição do Equipamento / Produto *</label>
                 <input type="text" id="prodDescricao" required placeholder="Ex: Cama Hospitalar Elétrica 3 Movimentos"
-                    class="w-full border rounded-lg px-3 py-2 mt-1 outline-none focus:border-teal-500">
+                    class="w-full bg-neutral-950 border border-neutral-700 text-white rounded-lg px-3 py-2 mt-1 outline-none focus:border-orange-500">
             </div>
             <div class="grid grid-cols-3 gap-3">
                 <div>
-                    <label class="font-bold text-slate-600">Valor Unit. (R$)</label>
+                    <label class="font-bold text-neutral-300">Valor Unit. (R$)</label>
                     <input type="number" step="0.01" id="prodValor" value="0.00" required
-                        class="w-full border rounded-lg px-3 py-2 mt-1 outline-none focus:border-teal-500">
+                        class="w-full bg-neutral-950 border border-neutral-700 text-white rounded-lg px-3 py-2 mt-1 outline-none focus:border-orange-500">
                 </div>
                 <div>
-                    <label class="font-bold text-slate-600">Posições / Unid.</label>
+                    <label class="font-bold text-neutral-300">Posições / Unid.</label>
                     <input type="number" step="0.01" id="prodPosicoes" value="1.00" required
-                        class="w-full border rounded-lg px-3 py-2 mt-1 outline-none focus:border-teal-500">
+                        class="w-full bg-neutral-950 border border-neutral-700 text-white rounded-lg px-3 py-2 mt-1 outline-none focus:border-orange-500">
                 </div>
                 <div>
-                    <label class="font-bold text-slate-600">Controla SN?</label>
+                    <label class="font-bold text-neutral-300">Controla SN?</label>
                     <select id="prodControlaSn" onchange="alternarCampoEntradaInicial()"
-                        class="w-full border rounded-lg px-3 py-2 mt-1 bg-white font-bold">
+                        class="w-full bg-neutral-950 border border-neutral-700 text-white rounded-lg px-3 py-2 mt-1 font-bold outline-none focus:border-orange-500">
                         <option value="true">SIM (1 a 1)</option>
                         <option value="false">NÃO (Somado)</option>
                     </select>
                 </div>
             </div>
 
-            <!-- Entrada Inicial (somente ao criar) -->
-            <div id="blocoEntradaInicial" class="p-3.5 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
+            <div id="blocoEntradaInicial" class="p-3.5 bg-neutral-950 rounded-xl border border-neutral-800 space-y-2">
                 <div id="campoSnsIniciais">
-                    <label class="font-bold text-slate-700 block">SNs / Tombamentos Iniciais (um por linha ou separados por vírgula)</label>
+                    <label class="font-bold text-neutral-200 block">SNs / Tombamentos Iniciais (um por linha ou separados por vírgula)</label>
                     <textarea id="prodSnsLista" rows="3" placeholder="HC-CAMA-001&#10;HC-CAMA-002&#10;HC-CAMA-003"
-                        class="w-full border rounded-lg px-3 py-2 mt-1 font-mono text-xs outline-none focus:border-teal-500"></textarea>
+                        class="w-full bg-neutral-900 border border-neutral-700 text-white rounded-lg px-3 py-2 mt-1 font-mono text-xs outline-none focus:border-orange-500"></textarea>
                 </div>
                 <div id="campoQtdInicial" class="hidden">
-                    <label class="font-bold text-slate-700 block">Quantidade Inicial em Estoque</label>
+                    <label class="font-bold text-neutral-200 block">Quantidade Inicial em Estoque</label>
                     <input type="number" id="prodQtdInicial" value="0" min="0"
-                        class="w-full border rounded-lg px-3 py-2 mt-1 outline-none focus:border-teal-500">
+                        class="w-full bg-neutral-900 border border-neutral-700 text-white rounded-lg px-3 py-2 mt-1 outline-none focus:border-orange-500">
                 </div>
             </div>
 
             <div class="flex justify-end gap-2 pt-2">
-                <button type="button" onclick="fecharModal('modalProduto')" class="px-4 py-2 rounded-lg border text-slate-600 font-bold">Cancelar</button>
-                <button type="submit" class="px-5 py-2 rounded-lg bg-teal-600 hover:bg-teal-700 text-white font-bold shadow">Salvar</button>
+                <button type="button" onclick="fecharModal('modalProduto')" class="px-4 py-2 rounded-lg border border-neutral-700 text-neutral-300 font-bold">Cancelar</button>
+                <button type="submit" class="px-5 py-2 rounded-lg bg-orange-600 hover:bg-orange-700 text-white font-bold shadow">Salvar</button>
             </div>
         </form>
     </div>
 </div>
 
 <!-- ==================== MODAL: IMPORTAR CSV ==================== -->
-<div id="modalCsv" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden border-t-4 border-slate-900">
-        <div class="px-5 py-4 bg-slate-50 border-b flex justify-between items-center">
-            <h3 class="font-black text-sm text-slate-900 uppercase">Importar Cadastro e Estoque via CSV</h3>
-            <button onclick="fecharModal('modalCsv')" class="text-slate-400 hover:text-slate-700 font-bold">✕</button>
+<div id="modalCsv" class="hidden fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4">
+    <div class="bg-neutral-900 text-neutral-100 rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden border border-neutral-800 border-t-4 border-t-orange-600">
+        <div class="px-5 py-4 bg-black border-b border-neutral-800 flex justify-between items-center">
+            <h3 class="font-black text-sm text-white uppercase">Importar Cadastro e Estoque via CSV</h3>
+            <button onclick="fecharModal('modalCsv')" class="text-neutral-400 hover:text-white font-bold">✕</button>
         </div>
         <div class="p-5 space-y-4 text-xs">
-            <p class="text-slate-600">
+            <p class="text-neutral-300">
                 Envie um arquivo <strong>.csv</strong> (separado por <code>;</code> ou <code>,</code>) com as colunas:
-                <code class="block bg-slate-100 p-2 rounded mt-1 text-[11px]">codigo;cdb;descricao;controla_sn;sn;quantidade;valor_unitario;posicoes_ocupadas</code>
+                <code class="block bg-black border border-neutral-800 text-orange-400 p-2 rounded mt-1 text-[11px]">codigo;cdb;descricao;controla_sn;sn;quantidade;valor_unitario;posicoes_ocupadas</code>
             </p>
-            <div class="flex items-center justify-between bg-teal-50 border border-teal-200 p-3 rounded-lg">
-                <span class="text-teal-900 font-medium">Precisa da planilha padrão?</span>
-                <button type="button" onclick="baixarModeloCsv()" class="bg-teal-600 hover:bg-teal-700 text-white px-3 py-1.5 rounded-lg font-bold">
+            <div class="flex items-center justify-between bg-orange-950/40 border border-orange-800/60 p-3 rounded-lg">
+                <span class="text-orange-200 font-medium">Precisa da planilha padrão?</span>
+                <button type="button" onclick="baixarModeloCsv()" class="bg-orange-600 hover:bg-orange-700 text-white px-3 py-1.5 rounded-lg font-bold">
                     Baixar Modelo CSV
                 </button>
             </div>
             <div>
-                <label class="font-bold text-slate-700 block mb-1">Selecione o arquivo CSV:</label>
+                <label class="font-bold text-neutral-300 block mb-1">Selecione o arquivo CSV:</label>
                 <input type="file" id="arquivoCsv" accept=".csv,text/csv"
-                    class="w-full border border-slate-300 rounded-lg p-2 bg-white">
+                    class="w-full bg-neutral-950 border border-neutral-700 text-neutral-200 rounded-lg p-2">
             </div>
-            <div id="logImportCsv" class="hidden max-h-40 overflow-y-auto bg-slate-900 text-slate-100 p-3 rounded-lg font-mono text-[11px] space-y-1"></div>
+            <div id="logImportCsv" class="hidden max-h-40 overflow-y-auto bg-black border border-neutral-800 text-neutral-100 p-3 rounded-lg font-mono text-[11px] space-y-1"></div>
             <div class="flex justify-end gap-2 pt-2">
-                <button type="button" onclick="fecharModal('modalCsv')" class="px-4 py-2 rounded-lg border text-slate-600 font-bold">Fechar</button>
-                <button type="button" id="btnProcessarCsv" onclick="processarCsv()" class="px-5 py-2 rounded-lg bg-slate-900 hover:bg-black text-white font-bold shadow">
+                <button type="button" onclick="fecharModal('modalCsv')" class="px-4 py-2 rounded-lg border border-neutral-700 text-neutral-300 font-bold">Fechar</button>
+                <button type="button" id="btnProcessarCsv" onclick="processarCsv()" class="px-5 py-2 rounded-lg bg-orange-600 hover:bg-orange-700 text-white font-bold shadow">
                     Importar Agora
                 </button>
             </div>
@@ -506,17 +512,12 @@
 
 <!-- ==================== LÓGICA DO SISTEMA ==================== -->
 <script>
-    // =========================================================================
-    // CONFIGURAÇÃO DO SUPABASE (PROJETO HEALTH CLEAN)
-    // =========================================================================
     const SUPABASE_URL = 'https://mihmbaoppajmfjijylzp.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_P36i3ifn1DHvUnlaQUnrUA_M_L1crW8';
 
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-    // Estado global
     let usuarioAtual = null;
-    let perfilAtual = 'CLIENTE';
     let modoBipagem = 'SAIDA';
     let cacheCliente = [];
     let cacheProdutos = [];
@@ -525,7 +526,6 @@
     let cacheOcupacaoMes = [];
     let chartOcupacao = null;
 
-    // Utilitários de formatação
     const fmtBRL = (v) => Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
     const fmtNum = (v) => Number(v || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     const hojeISO = () => {
@@ -533,7 +533,6 @@
         return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     };
 
-    // Inicialização
     document.addEventListener('DOMContentLoaded', async () => {
         const pTarifa = localStorage.getItem('hc_tarifa');
         const pSeguro = localStorage.getItem('hc_seguro');
@@ -551,7 +550,6 @@
         }
     });
 
-    // ==================== AUTENTICAÇÃO ====================
     async function fazerLogin(e) {
         e.preventDefault();
         const email = document.getElementById('loginEmail').value.trim();
@@ -565,7 +563,7 @@
 
         const { data, error } = await sb.auth.signInWithPassword({ email, password });
         btn.disabled = false;
-        btn.textContent = 'Entrar no Sistema';
+        btn.textContent = 'Entrar';
 
         if (error) {
             erroBox.textContent = 'E-mail ou senha inválidos.';
@@ -582,40 +580,29 @@
 
     async function inicializarSessao(user) {
         usuarioAtual = user;
-        const { data: perfilData } = await sb.from('hc_perfis').select('perfil, nome').eq('id', user.id).single();
-        perfilAtual = perfilData?.perfil || 'CLIENTE';
-
         document.getElementById('telaLogin').classList.add('hidden');
         document.getElementById('appContainer').classList.remove('hidden');
         document.getElementById('emailUsuarioHeader').textContent = user.email;
-        document.getElementById('badgePerfil').textContent = perfilAtual === 'OPERACAO' ? 'Operação Interna' : 'Portal do Cliente';
 
-        if (perfilAtual === 'OPERACAO') {
-            document.getElementById('navOperacao').classList.remove('hidden');
-            selecionarModoBipagem('SAIDA');
-            mudarAba('bipagem');
-        } else {
-            document.getElementById('navOperacao').classList.add('hidden');
-            mudarAba('cliente');
-        }
+        selecionarModoBipagem('SAIDA');
+        mudarAba('bipagem');
         await recarregarTudo();
     }
 
     function mudarAba(aba) {
-        if (perfilAtual !== 'OPERACAO' && aba !== 'cliente') return;
         ['cliente', 'bipagem', 'estoque', 'faturamento'].forEach(id => {
             document.getElementById(`sec-${id}`).classList.add('hidden');
             const btn = document.getElementById(`tab-${id}`);
             if (btn) {
-                btn.classList.remove('bg-teal-600', 'text-white');
-                btn.classList.add('text-slate-300', 'hover:bg-slate-700');
+                btn.classList.remove('bg-orange-600', 'text-white');
+                btn.classList.add('text-neutral-300', 'hover:bg-neutral-800');
             }
         });
         document.getElementById(`sec-${aba}`).classList.remove('hidden');
         const activeBtn = document.getElementById(`tab-${aba}`);
         if (activeBtn) {
-            activeBtn.classList.add('bg-teal-600', 'text-white');
-            activeBtn.classList.remove('text-slate-300', 'hover:bg-slate-700');
+            activeBtn.classList.add('bg-orange-600', 'text-white');
+            activeBtn.classList.remove('text-neutral-300', 'hover:bg-neutral-800');
         }
         if (aba === 'bipagem') setTimeout(() => document.getElementById('inputBipagem').focus(), 100);
         if (aba === 'faturamento') carregarFaturamento();
@@ -623,13 +610,10 @@
 
     async function recarregarTudo() {
         await carregarVisaoCliente();
-        if (perfilAtual === 'OPERACAO') {
-            await carregarDadosOperacao();
-            await carregarFaturamento();
-        }
+        await carregarDadosOperacao();
+        await carregarFaturamento();
     }
 
-    // ==================== VISÃO CLIENTE (VIEW BLINDADA) ====================
     async function carregarVisaoCliente() {
         const { data, error } = await sb.from('vw_estoque_cliente').select('*').order('descricao', { ascending: true });
         if (error) {
@@ -679,24 +663,24 @@
         const filtrados = filtrarListaCliente();
         const tbody = document.getElementById('tbodyCliente');
         if (!filtrados.length) {
-            tbody.innerHTML = `<tr><td colspan="7" class="px-4 py-8 text-center text-slate-400">Nenhum item encontrado.</td></tr>`;
+            tbody.innerHTML = `<tr><td colspan="7" class="px-4 py-8 text-center text-neutral-500">Nenhum item encontrado.</td></tr>`;
             return;
         }
 
         tbody.innerHTML = filtrados.map(i => {
             const badge = i.status === 'EM_ESTOQUE'
-                ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">Em Estoque</span>`
-                : `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">Em Locação</span>`;
+                ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-950 text-emerald-400 border border-emerald-700/50">Em Estoque</span>`
+                : `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-950 text-amber-400 border border-amber-700/50">Em Locação</span>`;
             const dt = i.updated_at ? new Date(i.updated_at).toLocaleString('pt-BR') : '—';
             return `
-                <tr class="hover:bg-slate-50">
-                    <td class="px-4 py-3 font-mono font-bold text-slate-800">${i.codigo}</td>
-                    <td class="px-4 py-3 font-mono text-slate-500">${i.cdb}</td>
-                    <td class="px-4 py-3 font-medium text-slate-900">${i.descricao}</td>
-                    <td class="px-4 py-3 font-mono ${i.sn ? 'font-bold text-teal-700' : 'text-slate-400'}">${i.sn || 'Sem SN (Agrupado)'}</td>
-                    <td class="px-4 py-3 text-center font-bold">${i.quantidade}</td>
+                <tr class="hover:bg-neutral-800/60">
+                    <td class="px-4 py-3 font-mono font-bold text-white">${i.codigo}</td>
+                    <td class="px-4 py-3 font-mono text-neutral-400">${i.cdb}</td>
+                    <td class="px-4 py-3 font-medium text-neutral-100">${i.descricao}</td>
+                    <td class="px-4 py-3 font-mono ${i.sn ? 'font-bold text-orange-400' : 'text-neutral-500'}">${i.sn || 'Sem SN (Agrupado)'}</td>
+                    <td class="px-4 py-3 text-center font-mono font-bold text-white">${i.quantidade}</td>
                     <td class="px-4 py-3 text-center">${badge}</td>
-                    <td class="px-4 py-3 text-slate-500">${dt}</td>
+                    <td class="px-4 py-3 text-neutral-400">${dt}</td>
                 </tr>
             `;
         }).join('');
@@ -720,7 +704,6 @@
         URL.revokeObjectURL(url);
     }
 
-    // ==================== OPERAÇÃO INTERNA ====================
     async function carregarDadosOperacao() {
         const [resProd, resEst, resMov, resHoje] = await Promise.all([
             sb.from('hc_produtos').select('*').order('codigo'),
@@ -773,7 +756,6 @@
         }, { onConflict: 'data_ref' });
     }
 
-    // ==================== BIPAGEM ====================
     function selecionarModoBipagem(modo) {
         modoBipagem = modo;
         const btnS = document.getElementById('btnModoSaida');
@@ -781,13 +763,13 @@
         const btnC = document.getElementById('btnConfirmarBipagem');
 
         if (modo === 'SAIDA') {
-            btnS.className = 'py-3.5 rounded-xl font-black text-sm border-2 border-amber-600 bg-amber-50 text-amber-800 shadow-sm transition';
-            btnE.className = 'py-3.5 rounded-xl font-bold text-sm border-2 border-slate-200 bg-white text-slate-500 hover:bg-slate-50 transition';
-            btnC.className = 'px-6 py-2.5 rounded-lg font-bold text-sm text-white bg-amber-600 hover:bg-amber-700 shadow transition';
+            btnS.className = 'py-3.5 rounded-xl font-black text-sm border-2 border-orange-500 bg-orange-600 text-white shadow transition';
+            btnE.className = 'py-3.5 rounded-xl font-bold text-sm border-2 border-neutral-800 bg-neutral-950 text-neutral-400 hover:bg-neutral-800 transition';
+            btnC.className = 'px-6 py-2.5 rounded-lg font-bold text-sm text-white bg-orange-600 hover:bg-orange-700 shadow transition';
             btnC.textContent = 'Confirmar SAÍDA';
         } else {
-            btnE.className = 'py-3.5 rounded-xl font-black text-sm border-2 border-emerald-600 bg-emerald-50 text-emerald-800 shadow-sm transition';
-            btnS.className = 'py-3.5 rounded-xl font-bold text-sm border-2 border-slate-200 bg-white text-slate-500 hover:bg-slate-50 transition';
+            btnE.className = 'py-3.5 rounded-xl font-black text-sm border-2 border-emerald-500 bg-emerald-600 text-white shadow transition';
+            btnS.className = 'py-3.5 rounded-xl font-bold text-sm border-2 border-neutral-800 bg-neutral-950 text-neutral-400 hover:bg-neutral-800 transition';
             btnC.className = 'px-6 py-2.5 rounded-lg font-bold text-sm text-white bg-emerald-600 hover:bg-emerald-700 shadow transition';
             btnC.textContent = 'Confirmar ENTRADA';
         }
@@ -796,9 +778,9 @@
 
     function mostrarFeedback(ok, msg) {
         const box = document.getElementById('feedbackBipagem');
-        box.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-300', 'text-emerald-800', 'bg-red-50', 'border-red-300', 'text-red-800');
-        if (ok) box.classList.add('bg-emerald-50', 'border-emerald-300', 'text-emerald-800');
-        else box.classList.add('bg-red-50', 'border-red-300', 'text-red-800');
+        box.classList.remove('hidden', 'bg-emerald-950', 'border-emerald-700', 'text-emerald-300', 'bg-red-950', 'border-red-700', 'text-red-300');
+        if (ok) box.classList.add('bg-emerald-950', 'border-emerald-700', 'text-emerald-300');
+        else box.classList.add('bg-red-950', 'border-red-700', 'text-red-300');
         box.innerHTML = msg;
     }
 
@@ -809,7 +791,6 @@
         const obs = document.getElementById('inputObsBipagem').value.trim();
         if (!codigo) return;
 
-        // 1. Tenta localizar como SN exato
         const { data: itemSn } = await sb.from('hc_estoque').select('*, hc_produtos(*)').ilike('sn', codigo).maybeSingle();
 
         if (itemSn) {
@@ -846,7 +827,6 @@
             return;
         }
 
-        // 2. Se não é SN, tenta localizar produto SEM SN por CDB ou Código
         const { data: prodSemSn } = await sb.from('hc_produtos')
             .select('*')
             .or(`cdb.ilike.${codigo},codigo.ilike.${codigo}`)
@@ -908,31 +888,30 @@
     function renderizarMovimentacoes() {
         const tbody = document.getElementById('tbodyMovimentacoes');
         if (!cacheMovs.length) {
-            tbody.innerHTML = `<tr><td colspan="7" class="px-4 py-6 text-center text-slate-400">Nenhuma movimentação registrada.</td></tr>`;
+            tbody.innerHTML = `<tr><td colspan="7" class="px-4 py-6 text-center text-neutral-500">Nenhuma movimentação registrada.</td></tr>`;
             return;
         }
         tbody.innerHTML = cacheMovs.map(m => {
             const isEntrada = m.tipo === 'ENTRADA';
             const badge = isEntrada
-                ? `<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold">ENTRADA</span>`
-                : `<span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-bold">SAÍDA</span>`;
-            const posColor = Number(m.posicoes_movimentadas) >= 0 ? 'text-emerald-700' : 'text-amber-700';
+                ? `<span class="px-2 py-0.5 rounded bg-emerald-950 text-emerald-400 border border-emerald-700/50 font-bold">ENTRADA</span>`
+                : `<span class="px-2 py-0.5 rounded bg-orange-950 text-orange-400 border border-orange-700/50 font-bold">SAÍDA</span>`;
+            const posColor = Number(m.posicoes_movimentadas) >= 0 ? 'text-emerald-400' : 'text-orange-400';
             const sinal = Number(m.posicoes_movimentadas) > 0 ? '+' : '';
             return `
-                <tr class="hover:bg-slate-50">
-                    <td class="px-4 py-2.5 text-slate-500">${new Date(m.data_movimento).toLocaleString('pt-BR')}</td>
+                <tr class="hover:bg-neutral-800/60">
+                    <td class="px-4 py-2.5 text-neutral-400">${new Date(m.data_movimento).toLocaleString('pt-BR')}</td>
                     <td class="px-4 py-2.5">${badge}</td>
-                    <td class="px-4 py-2.5 font-medium">${m.hc_produtos ? `${m.hc_produtos.codigo} — ${m.hc_produtos.descricao}` : '—'}</td>
-                    <td class="px-4 py-2.5 font-mono text-slate-700">${m.sn || 'Sem SN'}</td>
-                    <td class="px-4 py-2.5 text-center font-bold">${m.quantidade}</td>
+                    <td class="px-4 py-2.5 font-medium text-white">${m.hc_produtos ? `${m.hc_produtos.codigo} — ${m.hc_produtos.descricao}` : '—'}</td>
+                    <td class="px-4 py-2.5 font-mono text-neutral-300">${m.sn || 'Sem SN'}</td>
+                    <td class="px-4 py-2.5 text-center font-mono font-bold text-white">${m.quantidade}</td>
                     <td class="px-4 py-2.5 text-right font-mono font-bold ${posColor}">${sinal}${fmtNum(m.posicoes_movimentadas)}</td>
-                    <td class="px-4 py-2.5 text-slate-500">${m.observacao || m.usuario_email || '—'}</td>
+                    <td class="px-4 py-2.5 text-neutral-400">${m.observacao || m.usuario_email || '—'}</td>
                 </tr>
             `;
         }).join('');
     }
 
-    // ==================== TABELA ESTOQUE INTERNO & CRUD ====================
     function renderizarTabelaOperacao() {
         const termo = (document.getElementById('opBuscaEstoque').value || '').toLowerCase().trim();
         const st = document.getElementById('opFiltroStatus').value;
@@ -949,7 +928,7 @@
 
         const tbody = document.getElementById('tbodyEstoqueOp');
         if (!filtrados.length) {
-            tbody.innerHTML = `<tr><td colspan="8" class="px-4 py-8 text-center text-slate-400">Nenhum item em estoque.</td></tr>`;
+            tbody.innerHTML = `<tr><td colspan="8" class="px-4 py-8 text-center text-neutral-500">Nenhum item em estoque.</td></tr>`;
             return;
         }
 
@@ -957,23 +936,23 @@
             const p = e.hc_produtos;
             const posAtiva = e.status === 'EM_ESTOQUE' ? Number(e.quantidade) * Number(p.posicoes_ocupadas || 0) : 0;
             const badge = e.status === 'EM_ESTOQUE'
-                ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">Em Estoque</span>`
-                : `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">Locado</span>`;
+                ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-950 text-emerald-400 border border-emerald-700/50">Em Estoque</span>`
+                : `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-950 text-amber-400 border border-amber-700/50">Locado</span>`;
             return `
-                <tr class="hover:bg-slate-50">
+                <tr class="hover:bg-neutral-800/60">
                     <td class="px-4 py-3">
-                        <div class="font-mono font-bold text-slate-900">${p.codigo}</div>
-                        <div class="font-mono text-[10px] text-slate-400">CDB: ${p.cdb}</div>
+                        <div class="font-mono font-bold text-white">${p.codigo}</div>
+                        <div class="font-mono text-[10px] text-neutral-500">CDB: ${p.cdb}</div>
                     </td>
-                    <td class="px-4 py-3 font-medium text-slate-800">${p.descricao}</td>
-                    <td class="px-4 py-3 font-mono ${e.sn ? 'font-bold text-teal-700' : 'text-slate-400'}">${e.sn || 'Sem SN (Agrupado)'}</td>
-                    <td class="px-4 py-3 text-center font-bold">${e.quantidade}</td>
-                    <td class="px-4 py-3 text-right font-mono">${fmtBRL(p.valor_unitario)}</td>
-                    <td class="px-4 py-3 text-right font-mono font-bold text-slate-800">${fmtNum(posAtiva)}</td>
+                    <td class="px-4 py-3 font-medium text-neutral-100">${p.descricao}</td>
+                    <td class="px-4 py-3 font-mono ${e.sn ? 'font-bold text-orange-400' : 'text-neutral-500'}">${e.sn || 'Sem SN (Agrupado)'}</td>
+                    <td class="px-4 py-3 text-center font-mono font-bold text-white">${e.quantidade}</td>
+                    <td class="px-4 py-3 text-right font-mono text-neutral-200">${fmtBRL(p.valor_unitario)}</td>
+                    <td class="px-4 py-3 text-right font-mono font-bold text-orange-400">${fmtNum(posAtiva)}</td>
                     <td class="px-4 py-3 text-center">${badge}</td>
                     <td class="px-4 py-3 text-center space-x-2">
-                        <button onclick="editarProduto(${p.id})" class="text-teal-700 hover:underline font-bold">Editar</button>
-                        <button onclick="excluirEstoque(${e.id}, '${e.sn || p.codigo}')" class="text-red-600 hover:underline font-bold">Excluir</button>
+                        <button onclick="editarProduto(${p.id})" class="text-orange-400 hover:underline font-bold">Editar</button>
+                        <button onclick="excluirEstoque(${e.id}, '${e.sn || p.codigo}')" class="text-red-400 hover:underline font-bold">Excluir</button>
                     </td>
                 </tr>
             `;
@@ -1066,7 +1045,6 @@
         await recarregarTudo();
     }
 
-    // ==================== IMPORTADOR CSV ====================
     function abrirModalCsv() {
         document.getElementById('arquivoCsv').value = '';
         const log = document.getElementById('logImportCsv');
@@ -1175,7 +1153,6 @@
         }
     }
 
-    // ==================== OCUPAÇÃO & FATURAMENTO ====================
     async function carregarFaturamento() {
         const mesAno = document.getElementById('filtroMesFat').value;
         if (!mesAno) return;
@@ -1253,7 +1230,7 @@
                 datasets: [{
                     label: 'Posições Ocupadas (Pico Diário)',
                     data: valores.length ? valores : [0],
-                    backgroundColor: '#0d9488',
+                    backgroundColor: '#ea580c',
                     borderRadius: 6
                 }]
             },
@@ -1261,7 +1238,10 @@
                 responsive: true,
                 maintainAspectRatio: false,
                 plugins: { legend: { display: false } },
-                scales: { y: { beginAtZero: true } }
+                scales: {
+                    y: { beginAtZero: true, ticks: { color: '#a3a3a3' }, grid: { color: '#262626' } },
+                    x: { ticks: { color: '#a3a3a3' }, grid: { display: false } }
+                }
             }
         });
     }
